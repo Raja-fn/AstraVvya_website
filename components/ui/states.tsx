@@ -38,7 +38,7 @@ export function Shimmer({ className = "" }: { className?: string }) {
 /** [count] shimmering cards while a list loads. */
 export function SkeletonList({
   count = 4,
-  className = "grid gap-3.5 md:grid-cols-2 lg:grid-cols-3",
+  className = "grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3",
   itemClassName = "h-32 rounded-card",
 }: {
   count?: number;

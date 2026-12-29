@@ -1,10 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { IconButton } from "@/components/ui/buttons";
-import { useRouter } from "@/i18n/navigation";
+import { BackButton } from "./back-button";
 
 /**
  * 56px bar with a round back button, the title and actions. [backTo] is
@@ -17,6 +15,7 @@ export function TopBar({
   backTo = "/",
   showBack = true,
   narrow = false,
+  className = "",
 }: {
   title?: string;
   titleNode?: ReactNode;
@@ -24,31 +23,18 @@ export function TopBar({
   backTo?: string;
   showBack?: boolean;
   narrow?: boolean;
+  /** For example the page's own max-w-*, to line up with its content. */
+  className?: string;
 }) {
-  const t = useTranslations();
-  const router = useRouter();
-  const goBack = () => {
-    // Only go back within this site.
-    const inside =
-      window.history.length > 1 &&
-      (document.referrer === "" ||
-        new URL(document.referrer).origin === window.location.origin) &&
-      window.sessionStorage.getItem("av:moved") === "1";
-    if (inside) router.back();
-    else router.push(backTo);
-  };
   return (
     <div className="sticky top-0 z-30 bg-background/95 backdrop-blur md:static md:bg-transparent md:pt-6 md:backdrop-blur-none">
       <div
-        className={`${narrow ? "page-narrow" : "page"} flex h-14 items-center gap-2`}
+        className={`${narrow ? "page-narrow" : "page"} flex h-14 items-center gap-2 ${className}`}
       >
         {showBack && (
-          <IconButton
-            icon="arrow_back_ios_new_rounded"
-            size={18}
-            label={t("commonBack")}
+          <BackButton
+            backTo={backTo}
             bordered
-            onClick={goBack}
             className="-ml-2 text-text-primary md:ml-0"
           />
         )}

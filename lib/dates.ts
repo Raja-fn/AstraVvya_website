@@ -92,3 +92,27 @@ export function addDays(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/** "Monday, 28 December 2026" for a calendar date. */
+export function formatLongDate(date: string, lang: string): string {
+  const p = parts(
+    `${date}T00:00:00Z`,
+    lang,
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+    "UTC",
+  );
+  return `${p.weekday}, ${p.day} ${p.month} ${p.year}`;
+}
+
+/** "Dec" for a calendar date. */
+export const monthShort = (date: string, lang: string): string =>
+  month(parts(`${date}T00:00:00Z`, lang, { month: "short" }, "UTC").month);
+
+/** The weekday's name, 1 = Monday to 7 = Sunday (0 is Sunday too). */
+export const weekdayName = (day: number, lang: string): string =>
+  // 5 January 2026 was a Monday.
+  parts(`2026-01-${String(4 + (day || 7)).padStart(2, "0")}T00:00:00Z`, lang, { weekday: "long" }, "UTC").weekday ?? "";
+
+/** "21 Mar, 10:30 AM" */
+export const formatDayTime = (d: Input, lang: string): string =>
+  `${formatDayMonth(d, lang)}, ${formatTime(d)}`;

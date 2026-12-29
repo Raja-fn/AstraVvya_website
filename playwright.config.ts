@@ -11,8 +11,8 @@ const mock = "http://localhost:54399";
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  // Two Chromes and the server fit in a couple of gigabytes.
-  workers: 2,
+  // One Chrome: two ran out of memory here, and were slower.
+  workers: 1,
   reporter: "list",
   timeout: 30_000,
   expect: { timeout: 7_000 },

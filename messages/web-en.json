@@ -6,5 +6,14 @@
   "webSignIn": "Sign in",
   "webNotFoundTitle": "We couldn't find this page",
   "webNotFoundBody": "The link may be old, or the page may have moved.",
-  "webGoHome": "Go to Home"
+  "webGoHome": "Go to Home",
+  "webSignInPanchang": "Sign in to see the Panchang",
+  "webSignInReading": "Sign in to get this reading.",
+  "webChooseDate": "Choose a date",
+  "webAllSigns": "All zodiac signs",
+  "webPhoto": "Photo {n} of {count}",
+  "webDescChat": "Chat with verified astrologers and pandits. See who is online, their skills, languages, ratings and per-minute rate.",
+  "webDescHoroscope": "Daily, weekly and yearly horoscope for all twelve zodiac signs, with love, career, health and money.",
+  "webDescPanchang": "The day's tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal and Abhijit Muhurat.",
+  "webDescMandir": "Poojas in your name at {name}, {place}."
 }

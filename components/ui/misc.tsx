@@ -147,12 +147,14 @@ export function Pill({
 export function SectionHeader({
   title,
   eyebrow,
+  subtitle,
   href,
   actionLabel,
   className = "",
 }: {
   title: string;
   eyebrow?: string;
+  subtitle?: string;
   href?: string;
   actionLabel?: string;
   className?: string;
@@ -165,6 +167,9 @@ export function SectionHeader({
           <p className="t-eyebrow mb-1 text-text-secondary">{eyebrow}</p>
         )}
         <h2 className="t-section text-text-primary">{title}</h2>
+        {subtitle && (
+          <p className="t-caption mt-1 text-text-secondary">{subtitle}</p>
+        )}
       </div>
       {href && (
         <Link

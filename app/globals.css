@@ -232,6 +232,8 @@
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  /* The page's side padding, so the first item doesn't snap past it. */
+  scroll-padding-inline: 20px;
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;

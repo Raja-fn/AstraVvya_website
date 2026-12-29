@@ -186,7 +186,7 @@ export function Profile() {
   return (
     <>
       <AccountHeader me={profiles.data?.find((p) => p.isPrimary)} />
-      <div className="page grid gap-7 py-7 md:grid-cols-2">
+      <div className="page grid grid-cols-1 gap-7 py-7 md:grid-cols-2">
         <div className="space-y-7">
           <section>
             <h2 className="t-eyebrow mb-2.5 px-1 text-text-secondary">

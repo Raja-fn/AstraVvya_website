@@ -116,7 +116,7 @@ export function Gallery() {
           </>
         }
       />
-      <div className="page grid gap-7 pt-5 pb-24 *:min-w-0 lg:grid-cols-2 lg:gap-x-10">
+      <div className="page grid grid-cols-1 gap-7 pt-5 pb-24 *:min-w-0 lg:grid-cols-2 lg:gap-x-10">
         <Section title="Colours">
           <ul className="flex flex-wrap gap-2">
             {COLOURS.map(([name, look]) => (

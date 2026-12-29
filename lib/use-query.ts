@@ -71,14 +71,16 @@ export function refresh(prefix: string): void {
 export function setQuery<T>(key: string, update: (old: T | undefined) => T | undefined): void {
   const e = entry(key);
   const data = update(e.state.data as T | undefined);
+  if (data === undefined) return;
   e.ticket++;
   e.loadedAt = Date.now();
   put(e, { data, error: undefined, loading: false });
 }
 
-/** Forgets everything, when the account changes. */
+/** Forgets personal data when the account changes; "public:" keys stay. */
 export function clearQueries(): void {
-  for (const e of entries.values()) {
+  for (const [key, e] of entries) {
+    if (key.startsWith("public:")) continue;
     e.ticket++;
     e.loadedAt = 0;
     put(e, EMPTY);
@@ -87,11 +89,13 @@ export function clearQueries(): void {
 
 /**
  * Loads [fn] and keeps the result under [key]. A null key waits (for
- * example until the user is known).
+ * example until the user is known). [initial] is what the server rendered,
+ * shown until the browser has loaded its own.
  */
 export function useQuery<T>(
   key: string | null,
   fn: () => Promise<T>,
+  initial?: T,
 ): QueryState<T> & { retry: () => void } {
   const subscribe = useCallback(
     (listener: () => void) => {
@@ -123,5 +127,6 @@ export function useQuery<T>(
   const retry = useCallback(() => {
     if (key !== null) void load(entry(key));
   }, [key]);
-  return { ...state, retry };
+  // null is an answer ("there is none"), so only undefined falls back.
+  return { ...state, data: state.data === undefined ? initial : state.data, retry };
 }

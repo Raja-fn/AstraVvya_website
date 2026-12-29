@@ -26,7 +26,7 @@ Backend changes the site needs are listed in `BACKEND_REQUESTS.md`.
 
 - [x] 1. Foundation
 - [x] 2. Sign-in and profile
-- [ ] 3. Public content
+- [x] 3. Public content
 - [ ] 4. Paying
 - [ ] 5. Chat and AI
 - [ ] 6. Pandit area

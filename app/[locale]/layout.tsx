@@ -10,6 +10,7 @@ import { TrackNavigation } from "@/components/layout/track-navigation";
 import { Messages } from "@/components/messages";
 import { SessionGate } from "@/components/session/session-gate";
 import { SessionProvider } from "@/components/session/session-provider";
+import { CartOwner } from "@/components/store/cart-bar";
 import { Toaster } from "@/components/ui/toaster";
 import { routing } from "@/i18n/routing";
 import { env } from "@/lib/env";
@@ -77,6 +78,7 @@ export default async function LocaleLayout({
           <SessionProvider>
             <TrackNavigation />
             <SessionGate />
+            <CartOwner />
             <DesktopNav />
             <main id="main">{children as ReactNode}</main>
             <Toaster />
