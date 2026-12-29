@@ -95,12 +95,14 @@ function Hero({ p, followers }: { p: Astrologer; followers?: number }) {
   );
 }
 
-function ServiceCard({
+export function ServiceCard({
   s,
   onOpen,
+  disabled,
 }: {
   s: PanditService;
   onOpen: () => void;
+  disabled?: boolean;
 }) {
   const t = useTranslations();
   const tag = [
@@ -113,6 +115,7 @@ function ServiceCard({
     <button
       type="button"
       onClick={onOpen}
+      disabled={disabled}
       className="pressable flex h-full w-full items-start gap-3.5 rounded-control border border-gold-soft bg-night-card p-4 text-left text-white"
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-full border border-gold-soft bg-white/[0.06] text-gold">

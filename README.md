@@ -29,5 +29,5 @@ Backend changes the site needs are listed in `BACKEND_REQUESTS.md`.
 - [x] 3. Public content
 - [x] 4. Paying
 - [x] 5. Chat and AI
-- [ ] 6. Pandit area
+- [x] 6. Pandit area
 - [ ] 7. Polish and launch

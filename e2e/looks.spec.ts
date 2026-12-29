@@ -198,3 +198,87 @@ test("guidance pictures", async ({ page, browser }, info) => {
   await shot("chat-summary");
   await other.context().close();
 });
+
+test("pandit pictures", async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const shot = async (name: string, fullPage = true) => {
+    await page.waitForTimeout(500);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect.soft(over, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: join(out!, `${name}-${info.project.name}.png`), fullPage });
+  };
+  await start(page, "/profile/pandit");
+  await expect(page.getByText("Join as a pandit")).toBeVisible();
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await page.waitForTimeout(4500); // The message goes away.
+  await shot("apply");
+  await page.getByRole("button", { name: "Add a service" }).click();
+  await shot("apply-service", false);
+  await save(page, "pandit_applications", {
+    status: "rejected", admin_note: "Please add a clearer photo.", display_name: "Acharya Dev", phone: "+919876543210", city: "Pune",
+    bio: "Trained in Kashi for ten years in Vedic ritual.", photo_url: null, skills: ["Vedic", "Puja"], languages: ["Hindi"], experience_years: 12,
+    services: [{ kind: "puja", title: "Griha Pravesh", description: "At your home, with all samagri.", duration_minutes: 90 }],
+  });
+  await page.goto("/hi/profile/pandit");
+  await expect(page.getByText(/Please add a clearer photo/)).toBeVisible();
+  await shot("apply-hi");
+
+  await page.context().clearCookies();
+  const id = await startPandit(page, "Acharya Dev");
+  const chat = {
+    astrologer_id: id, rate_paise: 1500, free_seconds: 300, billing: "wallet", payout_paise: 0, billed_paise: 0, billed_seconds: 0,
+  };
+  const now = new Date().toISOString();
+  await save(page, "consultations", { ...chat, user_id: "u1", status: "requested", requested_at: now, birth_details_json: { name: "Asha Rao" } });
+  await save(page, "consultations", {
+    ...chat, user_id: "u2", status: "ended", started_at: now, ended_at: new Date(Date.now() + 600_000).toISOString(), requested_at: now, billed_seconds: 600,
+    billed_paise: 15000, payout_paise: 9000, birth_details_json: { name: "Rohan Deshpande" },
+  });
+  for (const lang of ["en", "hi"]) {
+    await page.goto(`/${lang}/astrologer`);
+    await expect(page.getByText("Rohan Deshpande")).toBeVisible();
+    await shot(lang === "en" ? "dashboard" : "dashboard-hi");
+  }
+  const booking = {
+    user_id: "u1", astrologer_id: id, kind: "home", temple_name: null, price_paise: 210_000, scheduled_at: new Date(Date.now() + 4 * 86_400_000).toISOString(),
+    address: { line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411001" }, devotee_name: "Asha Rao", phone: "9876543210",
+    gotra: "Kashyap", notes: "Ground floor", pandit_note: null, proof_url: null, title: "Griha Pravesh",
+  };
+  await save(page, "pooja_bookings", { ...booking, status: "paid" });
+  await save(page, "pooja_bookings", { ...booking, status: "confirmed", title: "Havan" });
+  await save(page, "pooja_packages", {
+    kind: "temple", category: "temple", title: "Rudrabhishek", description: "", includes: ["Samagri"], duration_minutes: 90, price_paise: 110_000,
+    temple_slug: "somnath", temple_name: "Somnath Temple", temple_city: "Veraval", image_url: null, is_active: false, status: "rejected", admin_note: "Please add a photo.",
+  });
+  await page.goto("/en/astrologer/pooja");
+  await expect(page.getByText("Havan")).toBeVisible();
+  await shot("my-bookings");
+  await page.getByRole("button", { name: "Mark as done" }).click();
+  await shot("booking-done", false);
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("tab", { name: "Packages" }).click();
+  await expect(page.getByText("Rudrabhishek")).toBeVisible();
+  await shot("my-packages");
+  await page.getByRole("link", { name: "Edit" }).click();
+  await expect(page.getByLabel("Pooja name")).toHaveValue("Rudrabhishek");
+  await shot("package-form");
+  await page.goto("/en/community");
+  await expect(page.getByRole("link", { name: "New post" })).toBeVisible();
+  await shot("community-pandit", false);
+  await page.goto("/en/community/new");
+  await page.getByTestId("pick-photo").setInputFiles("public/images/horoscope_hero.webp");
+  await expect(page.getByRole("button", { name: "Remove" })).toBeVisible();
+  await shot("new-post");
+  await page.goto("/en/live");
+  await page.getByRole("button", { name: "Go live" }).click();
+  await shot("go-live", false);
+  await page.getByLabel("What is this live about?").fill("Evening satsang");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByText("My camera (user)")).toBeVisible();
+  await shot("hosting", false);
+  await page.getByRole("button", { name: "Close" }).click();
+  await shot("hosting-end", false);
+  await page.getByRole("dialog").getByRole("button", { name: "End live" }).click();
+  await expect(page.getByText("This live has ended")).toBeVisible();
+});

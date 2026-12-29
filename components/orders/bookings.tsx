@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { useUserId } from "@/components/session/session-provider";
 import { SecondaryButton } from "@/components/ui/buttons";
@@ -34,7 +35,16 @@ function Detail({ icon, text }: { icon: IconName; text: string }) {
   );
 }
 
-function BookingCard({ b }: { b: PoojaBooking }) {
+export function BookingCard({
+  b,
+  details = [],
+  actions,
+}: {
+  b: PoojaBooking;
+  /** More lines, for the pandit. Empty ones are left out. */
+  details?: [IconName, string | null][];
+  actions?: ReactNode;
+}) {
   const t = useTranslations();
   const lang = useLocale();
   const [label, tone] = STATUS[b.status as keyof typeof STATUS] ?? OTHER;
@@ -54,6 +64,7 @@ function BookingCard({ b }: { b: PoojaBooking }) {
       {b.panditName && (
         <Detail icon="person_outline" text={t("poojaBy", { name: b.panditName })} />
       )}
+      {details.map(([icon, text]) => text && <Detail key={icon} icon={icon} text={text} />)}
       {b.panditNote && (
         <div className="mt-2.5 rounded-chip bg-accent-tint p-2.5">
           <p className="t-caption-small text-text-secondary">{t("poojaPanditNote")}</p>
@@ -70,6 +81,7 @@ function BookingCard({ b }: { b: PoojaBooking }) {
           href={b.proofUrl}
         />
       )}
+      {actions}
     </AppCard>
   );
 }

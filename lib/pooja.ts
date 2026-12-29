@@ -42,6 +42,7 @@ export interface Temple {
   deity: string;
   about: string;
   imageUrl: string | null;
+  city: string;
   /** "Ujjain, Madhya Pradesh" */
   place: string;
 }
@@ -76,6 +77,7 @@ export const templeFromRow = (r: any): Temple => ({
   deity: r.deity ?? "",
   about: r.about ?? "",
   imageUrl: r.image_url ?? null,
+  city: r.city ?? "",
   place: [r.city, r.state].filter(Boolean).join(", "),
 });
 

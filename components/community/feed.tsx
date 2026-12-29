@@ -5,11 +5,14 @@ import { useState } from "react";
 
 import { useFollowing } from "@/components/pandits/follow";
 import { useSession } from "@/components/session/session-provider";
-import { SecondaryButton } from "@/components/ui/buttons";
+import { useMyListing } from "@/components/pandit-area/use-pandit";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/buttons";
 import { FilterChipRow } from "@/components/ui/chips";
+import { ConfirmSheet } from "@/components/ui/sheet";
 import { EmptyView, QueryView, SkeletonList } from "@/components/ui/states";
 import { useRouter } from "@/i18n/navigation";
 import {
+  deletePost,
   FEED_PAGE,
   fetchFeed,
   likePost,
@@ -37,6 +40,8 @@ function Posts({
   const { user } = useSession();
   const [loadingMore, setLoadingMore] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [deleting, setDeleting] = useState<CommunityPost | null>(null);
+  const [busy, setBusy] = useState(false);
   const feed = useQuery(
     queryKey,
     () => fetchFeed(supabase(), { userId: user?.id, authors }),
@@ -73,6 +78,19 @@ function Posts({
     }
   };
 
+  const remove = async () => {
+    const { id } = deleting!;
+    setBusy(true);
+    try {
+      await deletePost(supabase(), id);
+      change((posts) => posts.filter((p) => p.id !== id));
+    } catch (e) {
+      showError(e);
+    }
+    setBusy(false);
+    setDeleting(null);
+  };
+
   const loadMore = async (shown: CommunityPost[]) => {
     setLoadingMore(true);
     try {
@@ -91,41 +109,72 @@ function Posts({
   };
 
   return (
-    <QueryView
-      query={feed}
-      loading={
-        <SkeletonList count={3} className="space-y-3.5" itemClassName="h-48 rounded-card" />
-      }
-    >
-      {(posts) =>
-        posts.length ? (
-          <div className="space-y-3.5">
-            {posts.map((p) => (
-              <PostCard key={p.id} post={p} onLike={() => like(p)} />
-            ))}
-            {!ended && posts.length >= FEED_PAGE && (
-              <SecondaryButton
-                label={t("communityLoadMore")}
-                isLoading={loadingMore}
-                onClick={() => loadMore(posts)}
-              />
-            )}
-          </div>
-        ) : authors ? (
-          <EmptyView
-            title={t("followFeedEmpty")}
-            message={t("followFeedEmptyBody")}
-            actionLabel={t("followTitle")}
-            actionHref="/community/pandits"
-          />
-        ) : (
-          <EmptyView
-            title={t("communityEmpty")}
-            message={t("communityEmptyBody")}
-          />
-        )
-      }
-    </QueryView>
+    <>
+      <QueryView
+        query={feed}
+        loading={
+          <SkeletonList count={3} className="space-y-3.5" itemClassName="h-48 rounded-card" />
+        }
+      >
+        {(posts) =>
+          posts.length ? (
+            <div className="space-y-3.5">
+              {posts.map((p) => (
+                <PostCard
+                  key={p.id}
+                  post={p}
+                  onLike={() => like(p)}
+                  onDelete={p.authorId === user?.id ? () => setDeleting(p) : undefined}
+                />
+              ))}
+              {!ended && posts.length >= FEED_PAGE && (
+                <SecondaryButton
+                  label={t("communityLoadMore")}
+                  isLoading={loadingMore}
+                  onClick={() => loadMore(posts)}
+                />
+              )}
+            </div>
+          ) : authors ? (
+            <EmptyView
+              title={t("followFeedEmpty")}
+              message={t("followFeedEmptyBody")}
+              actionLabel={t("followTitle")}
+              actionHref="/community/pandits"
+            />
+          ) : (
+            <EmptyView
+              title={t("communityEmpty")}
+              message={t("communityEmptyBody")}
+            />
+          )
+        }
+      </QueryView>
+      <ConfirmSheet
+        danger
+        open={!!deleting}
+        busy={busy}
+        title={t("communityDeleteConfirm")}
+        confirmLabel={t("packageDelete")}
+        onConfirm={() => void remove()}
+        onClose={() => setDeleting(null)}
+      />
+    </>
+  );
+}
+
+/** For listed pandits who may post. */
+function NewPostButton() {
+  const t = useTranslations();
+  if (!useMyListing().data?.canPost) return null;
+  return (
+    <PrimaryButton
+      expand={false}
+      icon="add"
+      label={t("communityNewPost")}
+      href="/community/new"
+      className="fixed! right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 md:static! md:mb-3.5"
+    />
   );
 }
 
@@ -144,6 +193,7 @@ export function CommunityFeed({ initial }: { initial: CommunityPost[] }) {
         selectedIndex={mine ? 1 : 0}
         onSelected={(i) => setMine(i === 1)}
       />
+      <NewPostButton />
       {!mine ? (
         <Posts
           key="all"

@@ -47,7 +47,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === e.currentTarget && !locked) onClose();
       }}
-      className={`m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-background p-0 open:animate-sheet-up md:m-auto md:rounded-card ${wide ? "md:max-w-[720px]" : "md:max-w-[480px]"}`}
+      className={`m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-sheet bg-background p-0 text-text-body open:animate-sheet-up md:m-auto md:rounded-card ${wide ? "md:max-w-[720px]" : "md:max-w-[480px]"}`}
     >
       {open && (
         <div className="px-5 pt-3 pb-6 md:pt-5">

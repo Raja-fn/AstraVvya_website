@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { useSession } from "@/components/session/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { SectionHeader } from "@/components/ui/misc";
 import { Photo } from "@/components/ui/photo";
@@ -11,8 +12,15 @@ import { fetchLives, type LiveSession } from "@/lib/lives";
 import { supabase } from "@/lib/supabase/client";
 import { useQuery } from "@/lib/use-query";
 
-const useLives = (initial: LiveSession[]) =>
-  useQuery("public:lives", () => fetchLives(supabase()), initial).data ?? initial;
+function useLives(initial: LiveSession[]) {
+  const { status } = useSession();
+  const lives = useQuery(
+    status === "loading" ? null : "public:lives",
+    () => fetchLives(supabase(), status === "signedIn"),
+    initial,
+  );
+  return lives.data ?? initial;
+}
 
 /** The small red LIVE tag. */
 export function LiveBadge() {

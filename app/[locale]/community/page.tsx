@@ -24,7 +24,7 @@ export default async function Page(props: Props) {
   const t = await getTranslations();
   const posts = await fetchFeed(supabasePublic());
   return (
-    <Messages groups={["community", "follow"]}>
+    <Messages groups={["community", "follow", "packageDelete"]}>
       <TopBar
         narrow
         title={t("communityTitle")}

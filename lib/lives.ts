@@ -24,8 +24,15 @@ export const liveFromRow = (r: any): LiveSession => ({
   panditPhotoUrl: r.astrologers?.photo_url ?? null,
 });
 
-/** Lives on air now, newest first. */
-export async function fetchLives(client: SupabaseClient): Promise<LiveSession[]> {
+/**
+ * Lives on air now, newest first. Someone signed in also ends lives left
+ * running by a closed app or tab, after 4 hours, as in the app.
+ */
+export async function fetchLives(
+  client: SupabaseClient,
+  signedIn = false,
+): Promise<LiveSession[]> {
+  if (signedIn) await query(() => client.rpc("end_stale_lives")).catch(() => {});
   const rows = await query(() =>
     client
       .from("live_sessions")

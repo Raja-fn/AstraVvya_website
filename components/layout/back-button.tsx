@@ -6,6 +6,19 @@ import { IconButton } from "@/components/ui/buttons";
 import { useRouter } from "@/i18n/navigation";
 
 /** Goes back within this site, or to [backTo] when opened directly. */
+export function useGoBack(backTo: string): () => void {
+  const router = useRouter();
+  return () => {
+    const inside =
+      window.history.length > 1 &&
+      (document.referrer === "" ||
+        new URL(document.referrer).origin === window.location.origin) &&
+      window.sessionStorage.getItem("av:moved") === "1";
+    if (inside) router.back();
+    else router.push(backTo);
+  };
+}
+
 export function BackButton({
   backTo = "/",
   bordered,
@@ -16,16 +29,7 @@ export function BackButton({
   className?: string;
 }) {
   const t = useTranslations();
-  const router = useRouter();
-  const goBack = () => {
-    const inside =
-      window.history.length > 1 &&
-      (document.referrer === "" ||
-        new URL(document.referrer).origin === window.location.origin) &&
-      window.sessionStorage.getItem("av:moved") === "1";
-    if (inside) router.back();
-    else router.push(backTo);
-  };
+  const goBack = useGoBack(backTo);
   return (
     <IconButton
       icon="arrow_back_ios_new_rounded"

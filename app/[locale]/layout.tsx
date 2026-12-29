@@ -9,6 +9,7 @@ import { DesktopNav } from "@/components/layout/desktop-nav";
 import { TrackNavigation } from "@/components/layout/track-navigation";
 import { Messages } from "@/components/messages";
 import { NotificationsWatch } from "@/components/notifications/use-notifications";
+import { PanditWatch } from "@/components/pandit-area/use-pandit";
 import { SessionGate } from "@/components/session/session-gate";
 import { SessionProvider } from "@/components/session/session-provider";
 import { CartOwner } from "@/components/store/cart-bar";
@@ -81,6 +82,7 @@ export default async function LocaleLayout({
             <SessionGate />
             <CartOwner />
             <NotificationsWatch />
+            <PanditWatch />
             <DesktopNav />
             <main id="main">{children as ReactNode}</main>
             <Toaster />

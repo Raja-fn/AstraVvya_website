@@ -68,14 +68,21 @@ export async function save(page: Page, table: string, row: object) {
   expect(r.status()).toBe(201);
   return r.json();
 }
-/** Changes a row of a table everyone may change in the mock. */
+/** The rows of a table that the signed-in user may see. */
+export async function read(page: Page, table: string, query = "") {
+  const { token } = await session(page);
+  const r = await page.request.get(`${API}${table}?${query}`, { headers: { authorization: `Bearer ${token}` } });
+  return (await r.json()) as Record<string, any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+/** Changes a row the signed-in user may see, as an admin would. */
 export async function change(page: Page, table: string, id: string, row: object) {
-  const r = await page.request.patch(`${API}${table}?id=eq.${id}`, { data: row });
+  const { token } = await session(page);
+  const r = await page.request.patch(`${API}${table}?id=eq.${id}`, { headers: { authorization: `Bearer ${token}` }, data: row });
   expect(r.ok()).toBe(true);
 }
 
 /** Signs in a new pandit who takes chats. */
-export async function startPandit(page: Page, name: string) {
+export async function startPandit(page: Page, name: string, more: object = {}) {
   await page.goto("/en/login?next=/profile");
   await signIn(page, newPhone("99"));
   await expect(page.getByRole("link", { name: "Pandit dashboard" })).toBeVisible();
@@ -83,7 +90,7 @@ export async function startPandit(page: Page, name: string) {
   await save(page, "astrologers", {
     id, display_name: name, status: "online", bio: "", photo_url: null, skills: ["Vastu"], languages: ["Hindi"],
     experience_years: 5, chat_rate_paise: 1500, rating_avg: 0, rating_count: 0, orders_count: 0, busy_until: null,
-    is_verified: true, can_post: true,
+    is_verified: true, can_post: true, ...more,
   });
   return id;
 }

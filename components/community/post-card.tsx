@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { Avatar } from "@/components/ui/avatar";
+import { IconButton } from "@/components/ui/buttons";
 import { Icon } from "@/components/ui/icon";
 import { Link } from "@/i18n/navigation";
 import type { CommunityPost } from "@/lib/community";
@@ -67,9 +68,12 @@ function PostPhoto({ url }: { url: string }) {
 export function PostCard({
   post: p,
   onLike,
+  onDelete,
 }: {
   post: CommunityPost;
   onLike: () => void;
+  /** Only for the pandit who wrote it. */
+  onDelete?: () => void;
 }) {
   const t = useTranslations();
   const lang = useLocale();
@@ -77,7 +81,7 @@ export function PostCard({
     <article className="overflow-hidden rounded-card border border-border bg-surface shadow-soft">
       <header className="flex items-center gap-2.5 px-3.5 pt-3 pb-2">
         <Avatar src={p.authorPhotoUrl} size={40} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="t-body-strong truncate text-text-primary">
             <Link href={`/pandit/${p.authorId}`} className="hover:underline">
               {p.authorName}
@@ -90,6 +94,9 @@ export function PostCard({
             {formatDayTime(p.createdAt, lang)}
           </time>
         </div>
+        {onDelete && (
+          <IconButton icon="delete_outline" label={t("packageDelete")} onClick={onDelete} />
+        )}
       </header>
       {p.body && (
         <p className="t-body px-3.5 pb-2.5 break-words whitespace-pre-line">

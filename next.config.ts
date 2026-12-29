@@ -18,7 +18,12 @@ const nextConfig: NextConfig = {
     turbopack: { resolveAlias: { "agora-rtc-sdk-ng": "./e2e/agora-stub.ts" } },
   }),
   images: {
+    // The tests' backend runs on this computer.
+    ...(e2e && { dangerouslyAllowLocalIP: true }),
     remotePatterns: [
+      ...(e2e
+        ? [{ protocol: "http" as const, hostname: "localhost", port: "54399" }]
+        : []),
       {
         protocol: "https",
         hostname: supabaseHost,

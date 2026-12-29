@@ -13,6 +13,8 @@ export const SHARED = [
   "web",
   "notificationsTitle",
   "homeAccount",
+  "panditNewRequest",
+  "panditOpenDashboard",
   "homeNotificationsUnread",
 ];
 

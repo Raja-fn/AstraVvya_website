@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { TopBar } from "@/components/layout/top-bar";
+import { GoLiveButton } from "@/components/live/go-live";
 import { LivesGrid } from "@/components/live/live-cards";
 import { Messages } from "@/components/messages";
 import { fetchLives } from "@/lib/lives";
@@ -25,7 +26,8 @@ export default async function Page(props: Props) {
   return (
     <Messages groups={["live", "followTitle"]}>
       <TopBar title={t("liveTitle")} />
-      <div className="page pt-2 pb-16">
+      <div className="page pt-2 pb-24 md:pb-16">
+        <GoLiveButton />
         <LivesGrid initial={lives} />
       </div>
     </Messages>

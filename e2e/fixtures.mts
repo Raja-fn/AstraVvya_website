@@ -117,7 +117,7 @@ export const rpcs: Record<string, Handler> = {
     const row = {
       id: crypto.randomUUID(), user_id: userId, astrologer_id: q.p_astrologer_id, status: "requested", started_at: null,
       ended_at: null, rate_paise: 1500, free_seconds: pass ? 0 : 300, billed_seconds: 0, billed_paise: 0, payout_paise: 0,
-      end_reason: null, billing: pass ? "pass" : "wallet", prepaid_seconds: pass ? (pass.minutes as number) * 60 : 0,
+      requested_at: iso(), end_reason: null, billing: pass ? "pass" : "wallet", prepaid_seconds: pass ? (pass.minutes as number) * 60 : 0,
       birth_details_json: { name: profile?.name ?? "User" },
     };
     (db.consultations ??= []).push(row);
@@ -132,6 +132,29 @@ export const rpcs: Record<string, Handler> = {
       body: `Birth details: ${(c.birth_details_json as Row).name}, 21 Mar 1995, 10:30, Pune`,
     });
     return Object.assign(c, { status: "active", started_at: iso(), billed_seconds: 60 });
+  },
+  end_stale_lives: (_: Row, { userId, db }) => {
+    needUser(userId);
+    for (const l of db.live_sessions!) {
+      // The sample live is as old as the sample data.
+      if (l.title === "Left running" && l.status === "live") l.status = "ended";
+    }
+  },
+  set_astrologer_status: (q: { p_status: string }, { userId, db }) => {
+    const a = db.astrologers?.find((x) => x.id === userId);
+    if (!a || a.status === "busy") throw { status: 400, code: "P0001", message: "busy", hint: "busy" };
+    a.status = q.p_status;
+  },
+  respond_pooja_booking: (q: { p_id: string; p_accept: boolean; p_note: string | null }, { userId, db }) => {
+    const b = db.pooja_bookings?.find((x) => x.id === q.p_id && x.astrologer_id === userId && x.status === "paid");
+    if (!b) throw { status: 400, code: "P0001", message: "not pending", hint: "not_pending" };
+    if (!q.p_accept && !q.p_note) throw { status: 400, code: "P0001", message: "note", hint: "note_required" };
+    Object.assign(b, { status: q.p_accept ? "confirmed" : "declined", pandit_note: q.p_note });
+  },
+  complete_pooja_booking: (q: { p_id: string; p_proof_url: string | null; p_note: string | null }, { userId, db }) => {
+    const b = db.pooja_bookings?.find((x) => x.id === q.p_id && x.astrologer_id === userId && x.status === "confirmed");
+    if (!b) throw { status: 400, code: "P0001", message: "not confirmed", hint: "not_confirmed" };
+    Object.assign(b, { status: "completed", pandit_note: q.p_note, proof_url: q.p_proof_url });
   },
   end_consultation: (q: { p_id: string }, { userId, db }) => {
     const c = db.consultations?.find((x) => x.id === q.p_id && (x.user_id === userId || x.astrologer_id === userId));

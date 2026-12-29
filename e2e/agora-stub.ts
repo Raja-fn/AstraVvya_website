@@ -5,10 +5,30 @@
  */
 type Listener = (...args: unknown[]) => void;
 
+const fake = (box: HTMLElement, text: string) => {
+  const video = document.createElement("div");
+  video.textContent = text;
+  video.style.cssText = "height:100%;background:#345;display:grid;place-items:center";
+  box.replaceChildren(video);
+};
+
 const AgoraRTC = {
   onAutoplayFailed: undefined as (() => void) | undefined,
   setLogLevel() {},
   disableLogUpload() {},
+  /** Set window.noCamera to refuse the camera. */
+  async createMicrophoneAndCameraTracks() {
+    if ("noCamera" in window) throw { code: "PERMISSION_DENIED" };
+    let facing = "user";
+    return [
+      { setMuted: async () => {}, close() {} },
+      {
+        play: (box: HTMLElement) => fake(box, `My camera (${facing})`),
+        setDevice: async (d: { facingMode: string }) => void (facing = d.facingMode),
+        close() {},
+      },
+    ];
+  },
   createClient() {
     const on: Record<string, Listener> = {};
     let asked = 0;
@@ -16,10 +36,7 @@ const AgoraRTC = {
       uid: 1001,
       videoTrack: {
         play(box: HTMLElement) {
-          const video = document.createElement("div");
-          video.textContent = "Fake video";
-          video.style.cssText = "height:100%;background:#345;display:grid;place-items:center";
-          box.append(video);
+          fake(box, "Fake video");
         },
       },
       audioTrack: {
@@ -34,6 +51,7 @@ const AgoraRTC = {
       setClientRole: async () => {},
       subscribe: async () => {},
       renewToken: async () => {},
+      publish: async () => {},
       leave: async () => {},
       join: async () => {
         setTimeout(() => {

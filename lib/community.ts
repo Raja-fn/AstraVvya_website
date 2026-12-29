@@ -81,6 +81,22 @@ export async function likePost(
   );
 }
 
+/** Goes live at once. Only a listed pandit who may post can do this. */
+export const createPost = (
+  client: SupabaseClient,
+  p: { kind: CommunityPost["kind"]; body: string; mediaUrl: string | null },
+) =>
+  query(() =>
+    client.from("community_posts").insert({
+      kind: p.kind,
+      body: p.body.trim(),
+      ...(p.mediaUrl && { media_url: p.mediaUrl }),
+    }),
+  );
+
+export const deletePost = (client: SupabaseClient, id: string) =>
+  query(() => client.from("community_posts").delete().eq("id", id));
+
 // ------------------------------------------------------------- following
 
 /** The pandits this user follows. */

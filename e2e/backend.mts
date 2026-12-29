@@ -112,14 +112,37 @@ function canSee(table: string, r: Row, userId: string | null): boolean {
   if (table === "messages") return !!db.consultations?.some((c) => c.id === r.consultation_id && canSee("consultations", c, userId));
   if (table === "ai_messages") return !!db.ai_conversations?.some((c) => c.id === r.conversation_id && c.user_id === userId);
   if (table === "notifications" && r.user_id === null) return true;
+  if (table === "pooja_bookings" && r.astrologer_id === userId) return true;
   return !OWNED.includes(table) || r.user_id === userId;
 }
+
+/** Pandits see their own rows by another column than user_id. */
+const PANDIT_COLUMN: Record<string, string> = {
+  pooja_bookings: "astrologer_id", pooja_packages: "astrologer_id", live_sessions: "astrologer_id", community_posts: "author_id",
+};
 
 /** Uploaded pictures, by path. */
 const files = new Map<string, Buffer>();
 
 /** Column defaults the site relies on. */
-const DEFAULTS: Record<string, Row> = { birth_profiles: { is_primary: false } };
+const DEFAULTS: Record<string, Row> = {
+  birth_profiles: { is_primary: false },
+  pandit_applications: { status: "pending", admin_note: null },
+  pooja_packages: { status: "pending", admin_note: null, sort: 0 },
+  community_posts: { status: "live", like_count: 0, media_url: null },
+  live_sessions: { status: "live", ended_at: null },
+};
+/** Values the database fills in from who is asking. */
+function filled(table: string, userId: string | null): Row {
+  const column = PANDIT_COLUMN[table];
+  if (!column || table === "pooja_bookings") return {};
+  const me = db.astrologers?.find((a) => a.id === userId);
+  return {
+    [column]: userId,
+    started_at: new Date().toISOString(),
+    ...(me && { astrologers: { display_name: me.display_name, photo_url: me.photo_url } }),
+  };
+}
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://x");
@@ -168,6 +191,21 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return send(200, { Key: name, Id: randomUUID() });
   }
 
+  // Buckets anyone can read; people write into their own folder.
+  const open = /^\/storage\/v1\/object\/(public\/)?((?:community-media|pandit-photos)\/([^/]+)\/.+)$/.exec(path);
+  if (open) {
+    const [, , name = "", folder] = open;
+    if (req.method === "GET") {
+      if (!files.has(name)) return send(400, { message: "Object not found" });
+      res.writeHead(200, { "content-type": "image/jpeg" });
+      return void res.end(files.get(name));
+    }
+    if (folder !== userId) return send(400, { statusCode: "403", message: "new row violates row-level security policy" });
+    const form = await bytes(req);
+    files.set(name, form.subarray(form.lastIndexOf("\r\n\r\n") + 4, form.lastIndexOf("\r\n--")));
+    return send(200, { Key: name, Id: randomUUID() });
+  }
+
   const rpc = /^\/rest\/v1\/rpc\/(\w+)$/.exec(path)?.[1];
   const fn = /^\/functions\/v1\/([\w-]+)$/.exec(path)?.[1];
   if (rpc || fn) {
@@ -208,11 +246,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (table === "messages" && !db.consultations?.some((c) => c.id === input.consultation_id && c.status === "active" && canSee("consultations", c, userId))) {
       return send(403, { code: "42501", message: "new row violates row-level security policy" });
     }
+    const title = input.title;
+    if (table === "live_sessions" && rows.some((r) => r.status === "live" && r.astrologer_id === userId)) {
+      return send(409, { code: "23505", message: `duplicate key value violates unique constraint "live_sessions_one_per_pandit" (${title})` });
+    }
     const added = (Array.isArray(input) ? input : [input]).map((r: Row) => ({
       id: randomUUID(),
       user_id: userId,
       created_at: new Date().toISOString(),
       ...DEFAULTS[table],
+      ...filled(table, userId),
       ...(table === "messages" && { sender_id: userId, body: null, attachment_url: null }),
       ...r,
     }));
@@ -223,6 +266,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (req.method === "PATCH") {
     const change = await body(req);
     hit.forEach((r) => Object.assign(r, change));
+    // Every change by a pandit goes back to the admin.
+    if (["pooja_packages", "pandit_applications"].includes(table) && !("status" in change)) {
+      hit.forEach((r) => (r.status = "pending"));
+    }
   } else if (req.method === "DELETE") {
     db[table] = rows.filter((r) => !hit.includes(r));
   }
