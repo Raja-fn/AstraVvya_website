@@ -15,5 +15,10 @@
   "webDescChat": "Chat with verified astrologers and pandits. See who is online, their skills, languages, ratings and per-minute rate.",
   "webDescHoroscope": "Daily, weekly and yearly horoscope for all twelve zodiac signs, with love, career, health and money.",
   "webDescPanchang": "The day's tithi, nakshatra, yoga, karana, sunrise, sunset, Rahu Kaal and Abhijit Muhurat.",
-  "webDescMandir": "Poojas in your name at {name}, {place}."
+  "webDescMandir": "Poojas in your name at {name}, {place}.",
+  "webConfirmingPayment": "Confirming your payment…",
+  "webPaymentPending": "We're still confirming your payment. It will show here soon, so please don't pay again.",
+  "webPaymentsUpdating": "Payments are being updated, please try again later.",
+  "webPremiumInApp": "Get Premium in the AstraVvya Android app",
+  "webRemoveItem": "Remove {name}"
 }

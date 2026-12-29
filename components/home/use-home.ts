@@ -2,21 +2,18 @@
 
 import { useUserId } from "@/components/session/session-provider";
 import { query } from "@/lib/backend";
+import { fetchPremium } from "@/lib/premium";
 import { supabase } from "@/lib/supabase/client";
 import { useQuery } from "@/lib/use-query";
 
-/** Whether the signed-in user has Premium now. */
-export function useIsPremium(): boolean {
+/** The signed-in user's Premium. */
+export function usePremium() {
   const userId = useUserId();
-  return (
-    useQuery(userId && `premium:${userId}`, async () => {
-      const rows = (await query(() => supabase().rpc("my_premium"))) as
-        | { active?: boolean }[]
-        | null;
-      return rows?.[0]?.active === true;
-    }).data ?? false
-  );
+  return useQuery(userId && `premium:${userId}`, () => fetchPremium(supabase()));
 }
+
+/** Whether the signed-in user has Premium now. */
+export const useIsPremium = (): boolean => usePremium().data?.active ?? false;
 
 /** Whether something arrived since the user last opened notifications. */
 export function useHasUnread(): boolean {

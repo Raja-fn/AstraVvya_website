@@ -124,8 +124,36 @@ export async function fetchProducts(
   return (rows ?? []).map(productFromRow);
 }
 
+export interface CartLine {
+  p: StoreProduct;
+  /** Never more than there is; 0 when it went out of stock. */
+  quantity: number;
+}
+
+/** The cart with today's products. Ones no longer sold are left out. */
+export const cartLines = (
+  products: StoreProduct[],
+  items: Readonly<Record<string, number>>,
+): CartLine[] =>
+  Object.entries(items).flatMap(([id, n]) => {
+    const p = products.find((x) => x.id === id);
+    return p ? [{ p, quantity: Math.min(n, maxQuantity(p)) }] : [];
+  });
+
+export const subtotalOf = (lines: CartLine[]): number =>
+  lines.reduce((sum, l) => sum + l.p.pricePaise * l.quantity, 0);
+
+export interface ShippingRule {
+  feePaise: number;
+  freeFromPaise: number;
+}
+export const deliveryFee = (rule: ShippingRule, subtotal: number): number =>
+  subtotal >= rule.freeFromPaise ? 0 : rule.feePaise;
+
 /** Delivery charge rules, from app_config (same defaults as the app). */
-export async function fetchShippingRule(client: SupabaseClient) {
+export async function fetchShippingRule(
+  client: SupabaseClient,
+): Promise<ShippingRule> {
   const c = await fetchAppConfig(client, [
     "store_shipping_paise",
     "store_free_shipping_from_paise",

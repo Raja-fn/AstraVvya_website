@@ -72,6 +72,10 @@ function subscribe(listener: () => void) {
 export const useCart = (): CartItems =>
   useSyncExternalStore(subscribe, () => read().items, () => EMPTY.items);
 
+/** False until the browser has read the cart, so "empty" doesn't flash. */
+export const useCartReady = (): boolean =>
+  useSyncExternalStore(subscribe, () => true, () => false);
+
 /** Returns false when that's more than [max] of the product. */
 export function setQuantity(id: string, quantity: number, max: number): boolean {
   if (quantity > max) return false;

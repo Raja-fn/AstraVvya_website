@@ -41,7 +41,7 @@ export default async function Page(props: Props) {
     fetchFollowerCount(db, id).catch(() => undefined),
   ]);
   return (
-    <Messages groups={["pandit", "service", "astro", "home", "specialty", "follow"]}>
+    <Messages groups={["pandit", "service", "astro", "home", "specialty", "follow", "start", "checkout", "pay", "chatPassPending", "poojaMinutes"]}>
       <PanditProfile initial={pandit} services={services} followers={followers} />
     </Messages>
   );

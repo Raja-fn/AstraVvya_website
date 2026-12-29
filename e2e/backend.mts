@@ -99,7 +99,7 @@ async function body(req: IncomingMessage): Promise<Row> {
   }
 }
 
-const OWNED = ["birth_profiles", "user_addresses", "store_orders", "pooja_bookings", "wallets", "pandit_applications", "notifications", "ai_conversations", "chat_passes", "subscriptions", "follows", "community_likes", "notification_seen"];
+const OWNED = ["birth_profiles", "user_addresses", "store_orders", "pooja_bookings", "wallets", "pandit_applications", "notifications", "ai_conversations", "chat_passes", "subscriptions", "follows", "community_likes", "notification_seen", "consultations"];
 
 /** Column defaults the site relies on. */
 const DEFAULTS: Record<string, Row> = { birth_profiles: { is_primary: false } };

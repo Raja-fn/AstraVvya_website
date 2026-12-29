@@ -24,7 +24,7 @@ export default async function Page(props: Props) {
   const t = await getTranslations();
   const astrologers = await fetchAstrologers(supabasePublic());
   return (
-    <Messages groups={["astro", "home", "specialty", "premium"]}>
+    <Messages groups={["astro", "home", "specialty", "premium", "start", "checkout", "pay", "chatPassPending", "poojaMinutes"]}>
       <TopBar title={t("astroTitle")} showBack={false} actions={<PremiumChip />} />
       <PanditList initial={astrologers} />
     </Messages>

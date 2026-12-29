@@ -2,31 +2,15 @@
 
 import { useTranslations } from "next-intl";
 
-import { useSession } from "@/components/session/session-provider";
 import {
   GradientPill,
   PrimaryButton,
   SecondaryButton,
 } from "@/components/ui/buttons";
-import { useRouter } from "@/i18n/navigation";
 import { waitMinutes, type Astrologer } from "@/lib/astrologers";
-import { showToast } from "@/lib/toast";
 import { useNow } from "@/lib/use-now";
 
-/** Asks people to sign in first, then opens the chat with this pandit. */
-export function useStartChat() {
-  const t = useTranslations();
-  const router = useRouter();
-  const { status } = useSession();
-  return (pandit: Astrologer) => {
-    if (status !== "signedIn") {
-      router.push(`/login?next=${encodeURIComponent(`/pandit/${pandit.id}`)}`);
-      return;
-    }
-    // Paid chats are built in phases 4 and 5.
-    showToast(t("homeComingSoon"));
-  };
-}
+import { useStartChat } from "./start-chat";
 
 /** "Chat", "Wait 5m" or "Offline". */
 export function ChatButton({

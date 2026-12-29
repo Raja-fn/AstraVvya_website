@@ -116,3 +116,7 @@ export const weekdayName = (day: number, lang: string): string =>
 /** "21 Mar, 10:30 AM" */
 export const formatDayTime = (d: Input, lang: string): string =>
   `${formatDayMonth(d, lang)}, ${formatTime(d)}`;
+
+/** "Sun, 10 Jan 2027, 6:30 AM" */
+export const formatBookingTime = (d: Input, lang: string): string =>
+  `${parts(d, lang, { weekday: "short" }).weekday}, ${formatDateTime(d, lang)}`;

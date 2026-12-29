@@ -19,6 +19,7 @@ import { perMinute } from "@/lib/money";
 
 import { ChatButton } from "./chat-button";
 import { useAstrologers } from "./use-astrologers";
+import { StartChatSheet } from "./start-chat";
 
 function AstrologerCard({ a }: { a: Astrologer }) {
   const t = useTranslations();
@@ -135,6 +136,7 @@ export function PanditList({ initial }: { initial: Astrologer[] }) {
           message={all.length ? t("astroNoMatchBody") : t("homeAstrologersSoon")}
         />
       )}
+      <StartChatSheet />
     </div>
   );
 }

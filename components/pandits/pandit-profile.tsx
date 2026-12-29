@@ -20,10 +20,11 @@ import {
 } from "@/lib/astrologers";
 import { formatMoney, perMinute } from "@/lib/money";
 
-import { ChatButton, useStartChat } from "./chat-button";
+import { ChatButton } from "./chat-button";
 import { FollowButton, FollowerCount } from "./follow";
 import { PanditPhoto } from "./pandit-photo";
 import { useAstrologers } from "./use-astrologers";
+import { StartChatSheet, useStartChat } from "./start-chat";
 
 function Hero({ p, followers }: { p: Astrologer; followers?: number }) {
   const t = useTranslations();
@@ -250,6 +251,7 @@ export function PanditProfile({
           />
         )}
       </Sheet>
+      <StartChatSheet />
     </div>
   );
 }

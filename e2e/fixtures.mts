@@ -90,6 +90,21 @@ const PLACES = [
 
 export const rpcs: Record<string, Handler> = {
   my_premium: () => [],
+  // What Razorpay's webhook does on the real server.
+  fake_webhook: ({ order_id }: { order_id: string }, { db }) => {
+    for (const table of ["store_orders", "pooja_bookings", "chat_passes"]) {
+      const row = db[table]?.find((r) => r.order_id === order_id);
+      if (row) Object.assign(row, { status: "paid", paid_at: new Date().toISOString() });
+    }
+  },
+  start_consultation: (q: { p_astrologer_id: string; p_pass_id?: string }, { userId, db }) => {
+    const pass = db.chat_passes?.find((p) => p.id === q.p_pass_id && p.user_id === userId);
+    if (q.p_pass_id && pass?.status !== "paid") throw { status: 400, code: "23514", hint: "pass_unavailable" };
+    if (pass) pass.status = "used";
+    const row = { id: crypto.randomUUID(), user_id: userId, astrologer_id: q.p_astrologer_id, status: "requested", started_at: null };
+    (db.consultations ??= []).push(row);
+    return row;
+  },
   follower_count: ({ p_astrologer }: { p_astrologer: string }, { db }) =>
     (db.follows ?? []).filter((f) => f.astrologer_id === p_astrologer).length + 7,
   search_places: ({ q }: { q: string }) =>
@@ -111,7 +126,57 @@ const needUser = (userId: string | null) => {
 };
 const window = (date: string, start: string, end: string) => ({ start: `${date}T${start}`, end: `${date}T${end}` });
 
+const refuse = (code: string, status = 400) => {
+  throw { status, error: { code, message: code } };
+};
+/** An unpaid order and what the site needs to open Razorpay with it. */
+function order(db: Record<string, Row[]>, table: string, idKey: string, amount: number, row: Row, gateway = "razorpay") {
+  const id = crypto.randomUUID();
+  (db[table] ??= []).push({ id, status: "created", order_id: `order_${id}`, created_at: new Date().toISOString(), ...row });
+  return {
+    gateway, order_id: `order_${id}`, key_id: gateway === "razorpay" ? "rzp_test_fake" : null, payment_session_id: null,
+    environment: "sandbox", amount_paise: amount, currency: "INR", description: "Test order", [idKey]: id,
+  };
+}
+
 export const functions: Record<string, Handler> = {
+  "create-store-order": (q: { items: { product_id: string; quantity: number }[]; address_id: string }, { userId, db }) => {
+    needUser(userId);
+    if (!db.user_addresses?.some((a) => a.id === q.address_id && a.user_id === userId)) refuse("bad_address");
+    const items = q.items.map((i) => {
+      const p = db.store_products!.find((x) => x.id === i.product_id);
+      if (!p) return refuse("unknown_product");
+      if (p.stock !== null && (p.stock as number) < i.quantity) refuse("out_of_stock");
+      return { name: p.name, image_url: null, unit_price_paise: p.price_paise as number, quantity: i.quantity };
+    }) as { unit_price_paise: number; quantity: number }[];
+    const subtotal = items.reduce((sum, i) => sum + i.unit_price_paise * i.quantity, 0);
+    const total = subtotal + (subtotal >= 49900 ? 0 : 4900);
+    return order(db, "store_orders", "store_order_id", total, {
+      user_id: userId, total_paise: total, tracking_url: null, store_order_items: items,
+    });
+  },
+  "create-pooja-order": (q: Record<string, string>, { userId, db }) => {
+    needUser(userId);
+    if (q.notes === "payments off") refuse("payments_not_configured", 503);
+    const p = db.pooja_packages!.find((x) => x.id === q.package_id);
+    if (!p) return refuse("unknown_package");
+    const address = db.user_addresses?.find((a) => a.id === q.address_id && a.user_id === userId);
+    if (p.kind === "home" && !address) refuse("bad_address");
+    return order(db, "pooja_bookings", "booking_id", p.price_paise as number, {
+      user_id: userId, kind: p.kind, title: p.title, temple_name: p.temple_name, temple_city: p.temple_city,
+      price_paise: p.price_paise, scheduled_at: q.scheduled_at, address: address ?? null, devotee_name: q.devotee_name,
+      phone: q.phone, astrologers: p.astrologers, pandit_note: null, proof_url: null,
+    });
+  },
+  // 30 minutes needs a phone number; 10 minutes picks the gateway we can't open.
+  "create-chat-order": (q: { astrologer_id: string; minutes: number; phone?: string }, { userId, db }) => {
+    needUser(userId);
+    if (q.minutes === 30 && !q.phone) refuse("phone_needed");
+    const rate = db.astrologers!.find((a) => a.id === q.astrologer_id)!.chat_rate_paise as number;
+    return order(db, "chat_passes", "pass_id", rate * q.minutes, {
+      user_id: userId, astrologer_id: q.astrologer_id, minutes: q.minutes, paid_at: null,
+    }, q.minutes === 10 ? "cashfree" : "razorpay");
+  },
   "compute-kundli": () => ({
     chart_json: {
       is_sample: false, time_known: true, ascendant: { sign: 4 }, doshas: [],
