@@ -79,7 +79,9 @@ function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
       {m.body && (
         <p className="t-body break-words whitespace-pre-wrap text-text-primary">{m.body}</p>
       )}
-      <p className="t-caption-small mt-0.5 flex items-center justify-end gap-1 text-text-secondary">
+      <p
+        className={`t-caption-small mt-0.5 flex items-center justify-end gap-1 ${mine ? "text-text-body" : "text-text-secondary"}`}
+      >
         {formatTime(m.createdAt)}
         {/* Saved on the server, so it has been delivered. */}
         {mine && <Icon name="done_all" size={14} label={t("chatSent")} />}

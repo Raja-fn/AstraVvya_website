@@ -7,6 +7,7 @@ export default async function NotFound() {
   return (
     <div className="page py-16">
       <EmptyView
+        heading="h1"
         title={t("webNotFoundTitle")}
         message={t("webNotFoundBody")}
         actionLabel={t("webGoHome")}

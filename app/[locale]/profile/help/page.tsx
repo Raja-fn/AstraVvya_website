@@ -6,7 +6,7 @@ import { Messages } from "@/components/messages";
 import { CopyTile } from "@/components/profile/copy-tile";
 import { AppCard } from "@/components/ui/card";
 import { EmptyView } from "@/components/ui/states";
-import { pageLocale } from "@/lib/page";
+import { pageLocale, publicMeta } from "@/lib/page";
 import { supabasePublic } from "@/lib/supabase/server";
 import { fetchSupport } from "@/lib/support";
 
@@ -15,8 +15,9 @@ export const revalidate = 300;
 export async function generateMetadata(
   props: PageProps<"/[locale]/profile/help">,
 ): Promise<Metadata> {
-  const t = await getTranslations({ locale: await pageLocale(props) });
-  return { title: t("profileHelp") };
+  const locale = await pageLocale(props);
+  const t = await getTranslations();
+  return publicMeta(locale, "/profile/help", { title: t("profileHelp") });
 }
 
 export default async function HelpPage(props: PageProps<"/[locale]/profile/help">) {

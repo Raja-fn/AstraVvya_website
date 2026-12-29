@@ -92,7 +92,6 @@ export function LiveNowStrip({ initial }: { initial: LiveSession[] }) {
           <li key={l.id} className="w-[76px]">
             <Link
               href={`/live/${l.id}`}
-              aria-label={`${l.panditName}, ${l.title}`}
               className="flex flex-col items-center"
             >
               <span className="relative rounded-full bg-danger p-0.5">
@@ -103,6 +102,7 @@ export function LiveNowStrip({ initial }: { initial: LiveSession[] }) {
               </span>
               <span className="t-caption-small mt-2.5 max-w-full truncate text-text-secondary">
                 {l.panditName}
+                <span className="sr-only">, {l.title}</span>
               </span>
             </Link>
           </li>

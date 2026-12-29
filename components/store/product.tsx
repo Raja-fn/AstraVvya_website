@@ -63,7 +63,7 @@ export function PriceRow({
       </span>
       {discountPercent(p) > 0 && (
         <s
-          className={`text-text-tertiary ${large ? "text-[15px]" : "text-[12px]"}`}
+          className={`text-text-secondary ${large ? "text-[15px]" : "text-[12px]"}`}
         >
           {formatMoney(p.mrpPaise!)}
         </s>
@@ -91,6 +91,8 @@ export function ProductCard({
   mini?: boolean;
 }) {
   const lang = useLocale();
+  // The small ones sit under a section title.
+  const Heading = mini ? "h3" : "h2";
   return (
     <article className="relative flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card">
       <ProductImage
@@ -104,7 +106,7 @@ export function ProductCard({
         <DiscountBadge p={p} />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3 pt-2.5">
-        <h3
+        <Heading
           className={`t-card-title line-clamp-2 text-text-primary ${mini ? "text-[13px]" : "text-[14px]"}`}
         >
           <Link
@@ -113,7 +115,7 @@ export function ProductCard({
           >
             {productTitle(p, lang)}
           </Link>
-        </h3>
+        </Heading>
         {!mini && <RatingRow p={p} />}
         <div className="mt-auto flex items-end justify-between gap-1">
           <PriceRow p={p} />

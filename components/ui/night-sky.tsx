@@ -51,6 +51,8 @@ export function HeaderPattern({ className = "" }: { className?: string }) {
       alt=""
       fill
       sizes="(min-width: 768px) 60vw, 100vw"
+      loading="eager"
+      fetchPriority="high"
       className={`pointer-events-none object-cover object-right-top ${className}`}
     />
   );

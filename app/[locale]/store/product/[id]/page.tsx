@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BackButton } from "@/components/layout/back-button";
+import { JsonLd } from "@/components/json-ld";
 import { Messages } from "@/components/messages";
 import { BuyBar } from "@/components/store/buy-bar";
 import { CartIconButton } from "@/components/store/cart-bar";
@@ -18,6 +19,7 @@ import {
   productDetails,
   productTitle,
 } from "@/lib/store";
+import { productData } from "@/lib/structured-data";
 import { supabasePublic } from "@/lib/supabase/server";
 
 type Props = PageProps<"/[locale]/store/product/[id]">;
@@ -69,6 +71,7 @@ export default async function Page(props: Props) {
     "absolute z-10 bg-white/90 shadow-soft hover:bg-white md:static md:bg-transparent md:shadow-none";
   return (
     <Messages groups={["store"]}>
+      <JsonLd data={productData(p, lang)} />
       <div className="relative pb-28 md:page md:pt-6 md:pb-16">
         <div className="md:mb-3 md:flex md:justify-between">
           <BackButton

@@ -25,7 +25,10 @@ export async function generateMetadata(props: Props) {
   return publicMeta(locale, `/pandit/${id}`, {
     title: p.name,
     description:
-      p.bio.trim() || p.skills.map((name) => t("specialty", { name })).join(", "),
+      p.bio.trim() ||
+      [p.skills.map((name) => t("specialty", { name })).join(", "), t("webDescription")]
+        .filter(Boolean)
+        .join(". "),
     image: p.photoUrl,
   });
 }

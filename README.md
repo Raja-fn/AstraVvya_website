@@ -22,6 +22,27 @@ in `E:\Astrologer_app` is the source of truth for wording and behaviour.
 Web-only wording lives in `messages/web-<lang>.json`, in all four languages.
 Backend changes the site needs are listed in `BACKEND_REQUESTS.md`.
 
+## Going live
+
+Once, by the owner:
+
+1. Push this folder to its own private git repository and import it in Vercel.
+   The defaults work.
+2. In Vercel, add the variables from `.env.example`. `NEXT_PUBLIC_SITE_URL` is
+   the real address, such as `https://example.com`, with no `/` at the end:
+   the sitemap, link previews and sign-in all use it. Never add a secret key.
+3. Supabase, Authentication, URL Configuration: add
+   `https://<domain>/auth/callback` and `http://localhost:3000/auth/callback`
+   to the redirect URLs.
+4. Google Cloud, the OAuth web client: add `https://<domain>` to the
+   authorised JavaScript origins.
+5. Razorpay dashboard: add the website's domain.
+6. Remove test content (pandits, poojas, posts, horoscopes) in the app's admin
+   area. The website shows whatever is there.
+7. On the live site, sign in by SMS and with Google, then buy something for
+   ₹51 or more and refund it.
+8. In Google Search Console, submit `https://<domain>/sitemap.xml`.
+
 ## Progress
 
 - [x] 1. Foundation
@@ -30,4 +51,4 @@ Backend changes the site needs are listed in `BACKEND_REQUESTS.md`.
 - [x] 4. Paying
 - [x] 5. Chat and AI
 - [x] 6. Pandit area
-- [ ] 7. Polish and launch
+- [x] 7. Polish and launch

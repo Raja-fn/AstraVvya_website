@@ -70,12 +70,15 @@ export function EmptyView({
   actionLabel,
   onAction,
   actionHref,
+  heading: Heading = "h2",
 }: {
   title: string;
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
   actionHref?: string;
+  /** "h1" when this is all there is on the page. */
+  heading?: "h1" | "h2";
 }) {
   return (
     <Centered>
@@ -86,7 +89,7 @@ export function EmptyView({
         height={150}
         className="h-[150px] w-auto"
       />
-      <h2 className="t-section mt-3 text-text-primary">{title}</h2>
+      <Heading className="t-section mt-3 text-text-primary">{title}</Heading>
       {message && (
         <p className="t-caption mt-1 text-text-secondary">{message}</p>
       )}

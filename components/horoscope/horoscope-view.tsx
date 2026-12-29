@@ -103,6 +103,7 @@ function Reading({ h }: { h: Horoscope }) {
               alt=""
               fill
               loading="eager"
+              fetchPriority="high"
               sizes="(min-width: 1024px) 640px, 100vw"
               className="object-cover object-right"
             />

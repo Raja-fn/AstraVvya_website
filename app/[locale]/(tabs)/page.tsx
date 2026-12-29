@@ -12,6 +12,7 @@ import {
   StoreStrip,
 } from "@/components/home/sections";
 import { ServicesBento } from "@/components/home/services";
+import { JsonLd } from "@/components/json-ld";
 import { LiveNowStrip } from "@/components/live/live-cards";
 import { Messages } from "@/components/messages";
 import { SectionHeader } from "@/components/ui/misc";
@@ -24,6 +25,7 @@ import { pageLocale, publicMeta } from "@/lib/page";
 import { fetchPackages, fetchTemples } from "@/lib/pooja";
 import { homeOffer } from "@/lib/services";
 import { fetchProducts } from "@/lib/store";
+import { organization } from "@/lib/structured-data";
 import { supabasePublic } from "@/lib/supabase/server";
 
 type Props = PageProps<"/[locale]">;
@@ -61,6 +63,7 @@ export default async function HomePage(props: Props) {
         "astro", "pandit", "specialty", "premium", "store",
       ]}
     >
+      <JsonLd data={organization()} />
       <HomeShell title={t("webTitle")}>
         <div className="space-y-7 md:space-y-10">
           <ServicesBento />
