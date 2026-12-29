@@ -13,6 +13,7 @@ export const SHARED = [
   "web",
   "notificationsTitle",
   "homeAccount",
+  "homeNotificationsUnread",
 ];
 
 /** A key belongs to a group when its first word (or the whole key) is it. */

@@ -301,3 +301,110 @@
     }
   }
 }
+
+/* Reports saved as PDF from the browser's print window. */
+.print-report {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body:has(> .print-report) > *:not(.print-report) {
+    display: none !important;
+  }
+  .print-report {
+    display: block;
+    color: var(--color-text-body);
+    font-size: 11pt;
+    print-color-adjust: exact;
+    & :is(h1, h2, b, strong) {
+      color: var(--color-text-primary);
+      font-weight: 700;
+    }
+    & h1 {
+      margin-bottom: 4pt;
+      font-size: 20pt;
+    }
+    & h2 {
+      margin: 16pt 0 6pt;
+      font-size: 13pt;
+      break-after: avoid;
+    }
+    & header {
+      display: flex;
+      align-items: center;
+      gap: 8pt;
+      margin-bottom: 14pt;
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 8pt;
+      & span {
+        margin-left: auto;
+      }
+    }
+    & footer,
+    & small {
+      color: var(--color-text-secondary);
+      font-size: 9pt;
+    }
+    & footer {
+      margin-top: 18pt;
+    }
+    & > svg {
+      display: block;
+      width: 95mm;
+      margin: 0 auto 8pt;
+      break-inside: avoid;
+    }
+    & table {
+      width: 100%;
+      border-block: 1px solid var(--color-border);
+      text-align: left;
+    }
+    & th {
+      background: var(--color-table-header);
+      font-size: 9pt;
+    }
+    & :is(th, td) {
+      padding: 4pt 6pt;
+    }
+    & tr {
+      border-top: 1px solid var(--color-border);
+      break-inside: avoid;
+    }
+    & .lit {
+      background: var(--color-accent-soft);
+    }
+    & :is(.lit, .total) td {
+      font-weight: 700;
+    }
+    & .zero td {
+      color: var(--color-danger);
+    }
+    & .notice {
+      margin-top: 8pt;
+      background: var(--color-warning-bg);
+      color: var(--color-warning-text);
+      padding: 6pt;
+    }
+    & section {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      margin: 12pt 0 8pt;
+      border: 1px solid var(--color-border);
+      border-radius: 8pt;
+      padding: 12pt;
+      text-align: center;
+      & div > * {
+        display: block;
+      }
+      & strong {
+        color: var(--color-accent);
+        font-size: 28pt;
+        line-height: 1.1;
+      }
+    }
+  }
+}

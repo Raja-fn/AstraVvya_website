@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
+import { useHasUnread } from "@/components/notifications/use-notifications";
 import { useSession } from "@/components/session/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { BrandLogo } from "@/components/ui/brand-logo";
@@ -19,6 +20,7 @@ export function DesktopNav() {
   const path = usePathname();
   const current = activeNav(path);
   const { status } = useSession();
+  const unread = useHasUnread();
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border bg-surface/95 backdrop-blur md:block">
       <div className="page flex h-[68px] items-center gap-2 lg:gap-6">
@@ -60,11 +62,16 @@ export function DesktopNav() {
           </Link>
         ) : (
           <>
-            <IconButton
-              icon="notifications_none"
-              label={t("notificationsTitle")}
-              href="/notifications"
-            />
+            <span className="relative">
+              <IconButton
+                icon="notifications_none"
+                label={t(unread ? "homeNotificationsUnread" : "notificationsTitle")}
+                href="/notifications"
+              />
+              {unread && (
+                <span className="pointer-events-none absolute top-2.5 right-2.5 size-2 rounded-full bg-danger" />
+              )}
+            </span>
             <Link
               href="/profile"
               aria-label={t("homeAccount")}

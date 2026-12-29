@@ -5,11 +5,18 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : "rkxbbxhqsgnjbbavgrwb.supabase.co";
 
+/** The copy of the site that the browser tests use. */
+const e2e = process.env.NEXT_DIST_DIR === ".next-e2e";
+
 const nextConfig: NextConfig = {
   // The browser tests build a second copy that talks to e2e/backend.mts.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Types are checked by npm run check and by the real build.
-  typescript: { ignoreBuildErrors: process.env.NEXT_DIST_DIR === ".next-e2e" },
+  typescript: { ignoreBuildErrors: e2e },
+  // Tests must not join real video channels.
+  ...(e2e && {
+    turbopack: { resolveAlias: { "agora-rtc-sdk-ng": "./e2e/agora-stub.ts" } },
+  }),
   images: {
     remotePatterns: [
       {

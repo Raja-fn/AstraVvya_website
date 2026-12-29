@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { query } from "./backend";
+import { invoke, query } from "./backend";
 
 /** A pandit or astrologer broadcasting live. */
 export interface LiveSession {
@@ -37,4 +37,49 @@ export async function fetchLives(client: SupabaseClient): Promise<LiveSession[]>
       .limit(30),
   );
   return (rows ?? []).map(liveFromRow);
+}
+
+/** What a browser needs to join a live's video channel. */
+export interface LiveJoin {
+  appId: string;
+  channel: string;
+  token: string;
+  uid: number;
+  hostUid: number;
+  /** This user started the live. */
+  host: boolean;
+}
+
+export async function fetchLive(
+  client: SupabaseClient,
+  id: string,
+): Promise<LiveSession | null> {
+  const row = await query(() =>
+    client
+      .from("live_sessions")
+      .select(
+        "id, astrologer_id, title, status, started_at, astrologers(display_name, photo_url)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+  );
+  return row ? liveFromRow(row) : null;
+}
+
+/** A token for the video channel: host for the pandit, audience for others. */
+export async function fetchLiveJoin(
+  client: SupabaseClient,
+  id: string,
+): Promise<LiveJoin> {
+  const r = await invoke<Record<string, string | number>>(client, "live-token", {
+    live_id: id,
+  });
+  return {
+    appId: String(r.app_id),
+    channel: String(r.channel),
+    token: String(r.token),
+    uid: Number(r.uid),
+    hostUid: Number(r.host_uid),
+    host: r.role === "host",
+  };
 }

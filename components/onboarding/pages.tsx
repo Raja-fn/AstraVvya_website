@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
+import { useKundli } from "@/components/kundli/use-kundli";
 import { TopBar } from "@/components/layout/top-bar";
 import { useLogOut } from "@/components/profile/log-out";
 import {
@@ -15,9 +16,9 @@ import { PrimaryButton, TextButton } from "@/components/ui/buttons";
 import { StepProgress } from "@/components/ui/misc";
 import { EmptyView, ErrorView, LoadingView, QueryView } from "@/components/ui/states";
 import { useRouter } from "@/i18n/navigation";
-import { fetchKundliRaw } from "@/lib/kundli";
+import { personAdded } from "@/lib/added-person";
+import type { BirthProfile } from "@/lib/birth-profiles";
 import { safeNext } from "@/lib/private-paths";
-import { useQuery } from "@/lib/use-query";
 
 import { BirthForm } from "./birth-form";
 
@@ -55,9 +56,7 @@ export function PreparingKundli() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const profile = usePrimaryProfile();
-  const kundli = useQuery(profile ? `kundli:${profile.id}` : null, () =>
-    fetchKundliRaw(profile!.id),
-  );
+  const kundli = useKundli(profile?.id);
   const ready = kundli.data !== undefined && !kundli.loading;
   useEffect(() => {
     if (ready) router.replace(next);
@@ -114,7 +113,12 @@ export function BirthProfilePage({ id }: { id?: string }) {
         backTo={next}
       />
       {!id ? (
-        <BirthForm onSaved={leave} />
+        <BirthForm
+          onSaved={(saved: BirthProfile) => {
+            personAdded(next, saved);
+            leave();
+          }}
+        />
       ) : (
         <QueryView query={profiles}>
           {(list) => {

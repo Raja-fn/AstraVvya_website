@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
 import { useMyKundli } from "@/components/horoscope/use-my-kundli";
+import { useHasUnread } from "@/components/notifications/use-notifications";
 import { useSession } from "@/components/session/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
@@ -14,7 +15,6 @@ import { signKey } from "@/lib/horoscope";
 
 import { PremiumChip } from "./premium-chip";
 import { HomeSearchResults } from "./search-results";
-import { useHasUnread } from "./use-home";
 
 /** Account, Premium and notifications. Larger screens have the top bar. */
 function AccountRow() {

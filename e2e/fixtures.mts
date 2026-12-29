@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 import type { Context, Row } from "./backend.mts";
 
@@ -27,6 +28,10 @@ const reading = (sign: number, period: string, period_start: string, lang = "en"
   sign, period, period_start, lang, text: `A steady day for sign ${sign}.`, is_sample: false,
   scores_json: { love: 72, career: 64, health: 81, money: 55, lucky_number: 7, lucky_colour: "Yellow", good_time: "9–11 AM" },
 });
+
+const fixture = (name: string) =>
+  JSON.parse(readFileSync(new URL(`../tests/fixtures/${name}.json`, import.meta.url), "utf8"));
+const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 
 /** Made-up data for the browser tests. */
 export const seed = (): Record<string, Row[]> => ({
@@ -70,6 +75,10 @@ export const seed = (): Record<string, Row[]> => ({
     { id: uuid(71), astrologer_id: uuid(1), title: "Evening aarti", status: "live", started_at: "2026-12-28T12:00:00Z", ended_at: null, astrologers: raj },
     { id: uuid(72), astrologer_id: uuid(1), title: "Yesterday", status: "ended", started_at: "2026-12-27T12:00:00Z", ended_at: "2026-12-27T13:00:00Z", astrologers: raj },
   ],
+  ai_astrologers: [
+    { id: uuid(81), name: "Vidya", name_hi: "विद्या", specialty: "Career and money", specialty_hi: "करियर और धन", intro: "Clear, practical answers.", intro_hi: null, photo_url: null, is_active: true, sort: 1 },
+    { id: uuid(82), name: "Arjun Dev", name_hi: "अर्जुन देव", specialty: "Love and marriage", specialty_hi: "प्रेम और विवाह", intro: "Gentle guidance.", intro_hi: null, photo_url: null, is_active: true, sort: 2 },
+  ],
   // Only today's readings, and none for Pisces.
   horoscopes: Array.from({ length: 11 }, (_, i) => reading(i + 1, "daily", today)),
   app_config: [
@@ -81,6 +90,9 @@ export const seed = (): Record<string, Row[]> => ({
   ],
 });
 
+const asked = (db: Record<string, Row[]>, userId: string | null) =>
+  (db.ai_messages ?? []).filter((m) => m.role === "user" && db.ai_conversations!.some((c) => c.id === m.conversation_id && c.user_id === userId)).length;
+
 type Handler = (input: never, context: Context) => unknown;
 
 const PLACES = [
@@ -89,7 +101,7 @@ const PLACES = [
 ];
 
 export const rpcs: Record<string, Handler> = {
-  my_premium: () => [],
+  my_premium: (_: Row, { userId, db }) => (db.premium ?? []).filter((r) => r.user_id === userId),
   // What Razorpay's webhook does on the real server.
   fake_webhook: ({ order_id }: { order_id: string }, { db }) => {
     for (const table of ["store_orders", "pooja_bookings", "chat_passes"]) {
@@ -101,9 +113,51 @@ export const rpcs: Record<string, Handler> = {
     const pass = db.chat_passes?.find((p) => p.id === q.p_pass_id && p.user_id === userId);
     if (q.p_pass_id && pass?.status !== "paid") throw { status: 400, code: "23514", hint: "pass_unavailable" };
     if (pass) pass.status = "used";
-    const row = { id: crypto.randomUUID(), user_id: userId, astrologer_id: q.p_astrologer_id, status: "requested", started_at: null };
+    const profile = db.birth_profiles?.find((p) => p.user_id === userId && p.is_primary);
+    const row = {
+      id: crypto.randomUUID(), user_id: userId, astrologer_id: q.p_astrologer_id, status: "requested", started_at: null,
+      ended_at: null, rate_paise: 1500, free_seconds: pass ? 0 : 300, billed_seconds: 0, billed_paise: 0, payout_paise: 0,
+      end_reason: null, billing: pass ? "pass" : "wallet", prepaid_seconds: pass ? (pass.minutes as number) * 60 : 0,
+      birth_details_json: { name: profile?.name ?? "User" },
+    };
     (db.consultations ??= []).push(row);
     return row;
+  },
+  respond_consultation: (q: { p_id: string; p_accept: boolean }, { userId, db }) => {
+    const c = db.consultations?.find((x) => x.id === q.p_id && x.astrologer_id === userId && x.status === "requested");
+    if (!c) throw { status: 400, code: "P0001", message: "not open" };
+    if (!q.p_accept) return Object.assign(c, { status: "cancelled", end_reason: "declined" });
+    (db.messages ??= []).push({
+      id: randomUUID(), consultation_id: c.id, sender_id: null, attachment_url: null, created_at: iso(),
+      body: `Birth details: ${(c.birth_details_json as Row).name}, 21 Mar 1995, 10:30, Pune`,
+    });
+    return Object.assign(c, { status: "active", started_at: iso(), billed_seconds: 60 });
+  },
+  end_consultation: (q: { p_id: string }, { userId, db }) => {
+    const c = db.consultations?.find((x) => x.id === q.p_id && (x.user_id === userId || x.astrologer_id === userId));
+    if (!c) throw { status: 400, code: "P0002", message: "not found" };
+    return Object.assign(c, c.status === "requested"
+      ? { status: "cancelled", end_reason: "cancelled_by_user" }
+      : { status: "ended", ended_at: iso(), end_reason: c.user_id === userId ? "user_ended" : "astrologer_ended" });
+  },
+  rate_consultation: (q: { p_id: string; p_rating: number; p_comment: string | null }, { userId, db }) => {
+    const c = db.consultations?.find((x) => x.id === q.p_id && x.user_id === userId && x.status === "ended");
+    if (!c || q.p_rating < 1 || q.p_rating > 5) throw { status: 400, code: "P0001", message: "bad rating" };
+    (db.reviews ??= []).push({ consultation_id: c.id, rating: q.p_rating, comment: q.p_comment });
+  },
+  ai_quota: (_: Row, { userId, db }) => {
+    const used = asked(db, userId);
+    return { free_left: Math.max(0, 1 - used), price_paise: 500, daily_left: 5 - used };
+  },
+  rate_ai_answer: (q: { p_message_id: string; p_helpful: boolean }, { db }) => {
+    const m = db.ai_messages?.find((x) => x.id === q.p_message_id);
+    if (m) m.helpful = q.p_helpful;
+  },
+  mark_notifications_seen: (_: Row, { userId, db }) => {
+    const rows = (db.notification_seen ??= []);
+    const row = rows.find((r) => r.user_id === userId);
+    if (row) row.seen_at = iso();
+    else rows.push({ user_id: userId, seen_at: iso() });
   },
   follower_count: ({ p_astrologer }: { p_astrologer: string }, { db }) =>
     (db.follows ?? []).filter((f) => f.astrologer_id === p_astrologer).length + 7,
@@ -126,8 +180,8 @@ const needUser = (userId: string | null) => {
 };
 const window = (date: string, start: string, end: string) => ({ start: `${date}T${start}`, end: `${date}T${end}` });
 
-const refuse = (code: string, status = 400) => {
-  throw { status, error: { code, message: code } };
+const refuse = (code: string, status = 400, message = code) => {
+  throw { status, error: { code, message } };
 };
 /** An unpaid order and what the site needs to open Razorpay with it. */
 function order(db: Record<string, Row[]>, table: string, idKey: string, amount: number, row: Row, gateway = "razorpay") {
@@ -177,14 +231,73 @@ export const functions: Record<string, Handler> = {
       user_id: userId, astrologer_id: q.astrologer_id, minutes: q.minutes, paid_at: null,
     }, q.minutes === 10 ? "cashfree" : "razorpay");
   },
-  "compute-kundli": () => ({
-    chart_json: {
-      is_sample: false, time_known: true, ascendant: { sign: 4 }, doshas: [],
-      planets: [{ key: "Mo", sign: 5, uncertain: false }],
-    },
-    dasha_json: null,
-    transit: [],
-  }),
+  // The app's own test charts, moved to a Cancer Lagna with the Moon in Leo.
+  "compute-kundli": (q: { birth_profile_id: string }, { userId, db }) => {
+    const p = db.birth_profiles?.find((x) => x.id === q.birth_profile_id && x.user_id === userId);
+    if (!p) return refuse("not_found", 404);
+    if (!p.tob) return fixture("kundli_time_unknown");
+    const k = fixture("kundli_time_known");
+    k.chart_json.is_sample = false;
+    k.chart_json.ascendant.sign = 4;
+    for (const planet of k.chart_json.planets) {
+      if (planet.key === "Mo") planet.sign = 5;
+      planet.house = ((planet.sign - 4 + 12) % 12) + 1;
+    }
+    return k;
+  },
+  "ai-astrologer": async (q: { birth_profile_id: string; question: string; conversation_id?: string; persona_id?: string }, { userId, db }) => {
+    needUser(userId);
+    await new Promise((r) => setTimeout(r, 400));
+    if (q.question.includes("premium")) refuse("premium_required", 402, "Get Premium to ask more.");
+    if (q.question.includes("busy")) refuse("question_in_progress", 409, "Your last question is still being answered.");
+    const conversations = (db.ai_conversations ??= []);
+    let c = conversations.find((x) => x.id === q.conversation_id);
+    if (!c) {
+      c = { id: randomUUID(), user_id: userId, birth_profile_id: q.birth_profile_id, persona_id: q.persona_id ?? null };
+      conversations.push(c);
+    }
+    c.updated_at = iso();
+    const answer = { summary: `About "${q.question}": the coming months are steady.`, points: ["Saturn supports patient work.", "Avoid haste in March."], based_on: "Moon in Leo, Venus Mahadasha" };
+    const add = (o: Row, ms: number) => {
+      const row = { id: randomUUID(), conversation_id: c.id, status: "answered", helpful: null, answer_json: null, created_at: iso(ms), ...o };
+      (db.ai_messages ??= []).push(row);
+      return row;
+    };
+    const question = add({ role: "user", content: q.question }, 0);
+    const reply = add({ role: "assistant", content: answer.summary, answer_json: answer }, 1);
+    return { conversation_id: c.id, question_id: question.id, answer: { id: reply.id, ...answer }, is_sample: false };
+  },
+  "life-report": (q: { topic: string; lang: string }, { userId }) => {
+    needUser(userId);
+    return {
+      is_sample: false,
+      report: {
+        summary: `Your ${q.topic} chart is strong (${q.lang}).`,
+        sections: [{ heading: "What helps you", body: "The Sun in the 2nd house gives a clear voice." }, { heading: "The next year", body: "Growth comes in steady steps." }],
+        remedies: ["Offer water to the Sun at sunrise.", "Give to someone in need on Saturdays."],
+      },
+    };
+  },
+  "match-kundli": (q: { groom_id: string; bride_id: string }, { userId, db }) => {
+    const find = (id: string) => db.birth_profiles?.find((x) => x.id === id && x.user_id === userId);
+    const [groom, bride] = [find(q.groom_id), find(q.bride_id)];
+    if (!groom || !bride) return refuse("not_found", 404);
+    if (!groom.tob || !bride.tob) return refuse("birth_time_needed", 422);
+    const m = fixture("match_result");
+    m.person_a_json.name = groom.name;
+    m.person_b_json.name = bride.name;
+    m.result_json.is_sample = false;
+    (db.kundli_matches ??= []).push({ user_id: userId, ...q });
+    return m;
+  },
+  "live-token": (q: { live_id: string }, { userId, db }) => {
+    needUser(userId);
+    const live = db.live_sessions!.find((l) => l.id === q.live_id);
+    if (!live) return refuse("not_found", 404);
+    if (live.status !== "live") refuse("ended", 410);
+    if (live.title === "Not set up") refuse("video_not_configured", 503);
+    return { app_id: "fake", channel: q.live_id, token: "fake", uid: 2002, host_uid: 1001, role: live.astrologer_id === userId ? "host" : "audience" };
+  },
   // Writes readings that aren't saved yet, as the server does.
   horoscope: (q: { sign: number; period: string; period_start: string; lang: string }, { userId }) => {
     needUser(userId);

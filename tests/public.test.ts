@@ -4,7 +4,7 @@ import { astrologerFromRow, filterAstrologers, sortForList, waitMinutes } from "
 import { parseCart } from "@/lib/cart";
 import { formatDayTime, formatLongDate, monthShort, weekdayName } from "@/lib/dates";
 import { formatPeriod, horoscopeFromRow, signKey, tabStart } from "@/lib/horoscope";
-import { kundliSummary } from "@/lib/kundli";
+import { kundliFromJson, kundliSummary } from "@/lib/kundli";
 import { nakshatraName } from "@/lib/nakshatra";
 import { bhagyank, moolank, naamank, numberDay, numberPlanet, reduceDigits } from "@/lib/numerology";
 import { isShuklaPaksha, panchangTime, tithiKey } from "@/lib/panchang";
@@ -56,12 +56,13 @@ describe("horoscope", () => {
     expect(() => horoscopeFromRow({ sign: 1, scores_json: {} })).toThrow();
   });
   it("skips an uncertain Moon sign", () => {
-    const chart = (uncertain: boolean) => ({
-      chart_json: { is_sample: false, ascendant: { sign: 4 }, planets: [{ key: "Mo", sign: 8, uncertain }] },
-    });
+    const chart = (uncertain: boolean) =>
+      kundliFromJson({
+        chart_json: { is_sample: false, ascendant: { sign: 4 }, planets: [{ key: "Mo", sign: 8, uncertain }] },
+      });
     expect(kundliSummary(chart(false))).toEqual({ ascendant: 4, moonSign: 8, isSample: false });
     expect(kundliSummary(chart(true)).moonSign).toBeNull();
-    expect(kundliSummary({})).toEqual({ ascendant: null, moonSign: null, isSample: true });
+    expect(() => kundliFromJson({ chart_json: {} })).toThrow();
   });
 });
 

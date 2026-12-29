@@ -1,0 +1,64 @@
+{
+  "person_a_json": {
+    "birth_profile_id": "11111111-1111-4111-8111-111111111111",
+    "name": "Ravi",
+    "moon_sign": 8,
+    "nakshatra": "Anuradha"
+  },
+  "person_b_json": {
+    "birth_profile_id": "22222222-2222-4222-8222-222222222222",
+    "name": "Asha",
+    "moon_sign": 12,
+    "nakshatra": "Uttara Bhadrapada"
+  },
+  "result_json": {
+    "schema_version": 1,
+    "rules": "ashtakoota-1",
+    "is_sample": true,
+    "total": 18,
+    "max": 36,
+    "verdict": "average",
+    "kootas": [
+      {
+        "key": "varna",
+        "points": 1,
+        "max": 1
+      },
+      {
+        "key": "vashya",
+        "points": 1,
+        "max": 2
+      },
+      {
+        "key": "tara",
+        "points": 3,
+        "max": 3
+      },
+      {
+        "key": "yoni",
+        "points": 3,
+        "max": 4
+      },
+      {
+        "key": "graha_maitri",
+        "points": 5,
+        "max": 5
+      },
+      {
+        "key": "gana",
+        "points": 5,
+        "max": 6
+      },
+      {
+        "key": "bhakoot",
+        "points": 0,
+        "max": 7
+      },
+      {
+        "key": "nadi",
+        "points": 0,
+        "max": 8
+      }
+    ]
+  }
+}

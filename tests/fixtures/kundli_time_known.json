@@ -1,0 +1,739 @@
+{
+  "chart_json": {
+    "schema_version": 1,
+    "provider": "mock",
+    "is_sample": true,
+    "input_key": "82ca8db1ebe815a7a8bd8944f32441abdf224d74fad2cd929827e33946bf7826",
+    "time_known": true,
+    "ascendant": {
+      "sign": 7,
+      "degree": 7.5,
+      "nakshatra": "Swati",
+      "pada": 1
+    },
+    "planets": [
+      {
+        "key": "Su",
+        "sign": 5,
+        "degree": 8.4,
+        "nakshatra": "Magha",
+        "pada": 3,
+        "house": 11,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Mo",
+        "sign": 8,
+        "degree": 5.6,
+        "nakshatra": "Anuradha",
+        "pada": 1,
+        "house": 2,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ma",
+        "sign": 6,
+        "degree": 21.2,
+        "nakshatra": "Hasta",
+        "pada": 4,
+        "house": 12,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Me",
+        "sign": 5,
+        "degree": 25.9,
+        "nakshatra": "Purva Phalguni",
+        "pada": 4,
+        "house": 11,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ju",
+        "sign": 3,
+        "degree": 12.3,
+        "nakshatra": "Ardra",
+        "pada": 2,
+        "house": 9,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ve",
+        "sign": 4,
+        "degree": 7.5,
+        "nakshatra": "Pushya",
+        "pada": 2,
+        "house": 10,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Sa",
+        "sign": 2,
+        "degree": 10.8,
+        "nakshatra": "Rohini",
+        "pada": 1,
+        "house": 8,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ra",
+        "sign": 3,
+        "degree": 24.2,
+        "nakshatra": "Punarvasu",
+        "pada": 2,
+        "house": 9,
+        "retrograde": true,
+        "uncertain": false
+      },
+      {
+        "key": "Ke",
+        "sign": 9,
+        "degree": 24.2,
+        "nakshatra": "Purva Ashadha",
+        "pada": 4,
+        "house": 3,
+        "retrograde": true,
+        "uncertain": false
+      }
+    ],
+    "doshas": [
+      {
+        "key": "mangal",
+        "status": "present"
+      },
+      {
+        "key": "kaal_sarp",
+        "status": "absent"
+      }
+    ]
+  },
+  "dasha_json": {
+    "system": "vimshottari",
+    "periods": [
+      {
+        "lord": "Sa",
+        "start": "1995-03-21",
+        "end": "2010-12-26",
+        "sub_periods": [
+          {
+            "lord": "Me",
+            "start": "1995-03-21",
+            "end": "1997-09-08",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "1997-09-08",
+            "end": "1998-10-17",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "1998-10-17",
+            "end": "2001-12-17",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2001-12-17",
+            "end": "2002-11-29",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2002-11-29",
+            "end": "2004-06-29",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2004-06-29",
+            "end": "2005-08-08",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2005-08-08",
+            "end": "2008-06-14",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2008-06-14",
+            "end": "2010-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Me",
+        "start": "2010-12-26",
+        "end": "2027-12-27",
+        "sub_periods": [
+          {
+            "lord": "Me",
+            "start": "2010-12-26",
+            "end": "2013-05-24",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2013-05-24",
+            "end": "2014-05-21",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2014-05-21",
+            "end": "2017-03-21",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2017-03-21",
+            "end": "2018-01-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2018-01-26",
+            "end": "2019-06-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2019-06-27",
+            "end": "2020-06-23",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2020-06-23",
+            "end": "2023-01-11",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2023-01-11",
+            "end": "2025-04-18",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2025-04-18",
+            "end": "2027-12-27",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Ke",
+        "start": "2027-12-27",
+        "end": "2034-12-26",
+        "sub_periods": [
+          {
+            "lord": "Ke",
+            "start": "2027-12-27",
+            "end": "2028-05-24",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2028-05-24",
+            "end": "2029-07-24",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2029-07-24",
+            "end": "2029-11-29",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2029-11-29",
+            "end": "2030-06-30",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2030-06-30",
+            "end": "2030-11-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2030-11-26",
+            "end": "2031-12-15",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2031-12-15",
+            "end": "2032-11-19",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2032-11-19",
+            "end": "2033-12-29",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2033-12-29",
+            "end": "2034-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Ve",
+        "start": "2034-12-26",
+        "end": "2054-12-26",
+        "sub_periods": [
+          {
+            "lord": "Ve",
+            "start": "2034-12-26",
+            "end": "2038-04-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2038-04-27",
+            "end": "2039-04-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2039-04-27",
+            "end": "2040-12-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2040-12-26",
+            "end": "2042-02-25",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2042-02-25",
+            "end": "2045-02-25",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2045-02-25",
+            "end": "2047-10-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2047-10-27",
+            "end": "2050-12-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2050-12-26",
+            "end": "2053-10-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2053-10-26",
+            "end": "2054-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Su",
+        "start": "2054-12-26",
+        "end": "2060-12-26",
+        "sub_periods": [
+          {
+            "lord": "Su",
+            "start": "2054-12-26",
+            "end": "2055-04-15",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2055-04-15",
+            "end": "2055-10-15",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2055-10-15",
+            "end": "2056-02-20",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2056-02-20",
+            "end": "2057-01-13",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2057-01-13",
+            "end": "2057-11-01",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2057-11-01",
+            "end": "2058-10-14",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2058-10-14",
+            "end": "2059-08-21",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2059-08-21",
+            "end": "2059-12-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2059-12-27",
+            "end": "2060-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Mo",
+        "start": "2060-12-26",
+        "end": "2070-12-26",
+        "sub_periods": [
+          {
+            "lord": "Mo",
+            "start": "2060-12-26",
+            "end": "2061-10-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2061-10-26",
+            "end": "2062-05-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2062-05-27",
+            "end": "2063-11-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2063-11-26",
+            "end": "2065-03-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2065-03-27",
+            "end": "2066-10-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2066-10-27",
+            "end": "2068-03-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2068-03-27",
+            "end": "2068-10-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2068-10-26",
+            "end": "2070-06-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2070-06-27",
+            "end": "2070-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Ma",
+        "start": "2070-12-26",
+        "end": "2077-12-26",
+        "sub_periods": [
+          {
+            "lord": "Ma",
+            "start": "2070-12-26",
+            "end": "2071-05-25",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2071-05-25",
+            "end": "2072-06-11",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2072-06-11",
+            "end": "2073-05-18",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2073-05-18",
+            "end": "2074-06-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2074-06-27",
+            "end": "2075-06-24",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2075-06-24",
+            "end": "2075-11-20",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2075-11-20",
+            "end": "2077-01-19",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2077-01-19",
+            "end": "2077-05-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2077-05-27",
+            "end": "2077-12-26",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Ra",
+        "start": "2077-12-26",
+        "end": "2095-12-27",
+        "sub_periods": [
+          {
+            "lord": "Ra",
+            "start": "2077-12-26",
+            "end": "2080-09-07",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ju",
+            "start": "2080-09-07",
+            "end": "2083-02-01",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2083-02-01",
+            "end": "2085-12-08",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2085-12-08",
+            "end": "2088-06-26",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2088-06-26",
+            "end": "2089-07-15",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2089-07-15",
+            "end": "2092-07-15",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2092-07-15",
+            "end": "2093-06-08",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2093-06-08",
+            "end": "2094-12-08",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2094-12-08",
+            "end": "2095-12-27",
+            "sub_periods": []
+          }
+        ]
+      },
+      {
+        "lord": "Ju",
+        "start": "2095-12-27",
+        "end": "2111-12-28",
+        "sub_periods": [
+          {
+            "lord": "Ju",
+            "start": "2095-12-27",
+            "end": "2098-02-13",
+            "sub_periods": []
+          },
+          {
+            "lord": "Sa",
+            "start": "2098-02-13",
+            "end": "2100-08-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Me",
+            "start": "2100-08-27",
+            "end": "2102-12-03",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ke",
+            "start": "2102-12-03",
+            "end": "2103-11-09",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ve",
+            "start": "2103-11-09",
+            "end": "2106-07-10",
+            "sub_periods": []
+          },
+          {
+            "lord": "Su",
+            "start": "2106-07-10",
+            "end": "2107-04-28",
+            "sub_periods": []
+          },
+          {
+            "lord": "Mo",
+            "start": "2107-04-28",
+            "end": "2108-08-27",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ma",
+            "start": "2108-08-27",
+            "end": "2109-08-03",
+            "sub_periods": []
+          },
+          {
+            "lord": "Ra",
+            "start": "2109-08-03",
+            "end": "2111-12-28",
+            "sub_periods": []
+          }
+        ]
+      }
+    ]
+  },
+  "transit": [
+    {
+      "key": "Su",
+      "sign": 8,
+      "degree": 6.2,
+      "nakshatra": "Anuradha",
+      "pada": 1,
+      "retrograde": false
+    },
+    {
+      "key": "Mo",
+      "sign": 2,
+      "degree": 14.0,
+      "nakshatra": "Rohini",
+      "pada": 2,
+      "retrograde": false
+    },
+    {
+      "key": "Ma",
+      "sign": 9,
+      "degree": 20.5,
+      "nakshatra": "Purva Ashadha",
+      "pada": 3,
+      "retrograde": false
+    },
+    {
+      "key": "Me",
+      "sign": 8,
+      "degree": 1.3,
+      "nakshatra": "Vishakha",
+      "pada": 4,
+      "retrograde": true
+    },
+    {
+      "key": "Ju",
+      "sign": 4,
+      "degree": 2.1,
+      "nakshatra": "Punarvasu",
+      "pada": 4,
+      "retrograde": true
+    },
+    {
+      "key": "Ve",
+      "sign": 9,
+      "degree": 3.4,
+      "nakshatra": "Mula",
+      "pada": 1,
+      "retrograde": false
+    },
+    {
+      "key": "Sa",
+      "sign": 12,
+      "degree": 3.0,
+      "nakshatra": "Purva Bhadrapada",
+      "pada": 4,
+      "retrograde": false
+    },
+    {
+      "key": "Ra",
+      "sign": 11,
+      "degree": 17.9,
+      "nakshatra": "Shatabhisha",
+      "pada": 4,
+      "retrograde": true
+    },
+    {
+      "key": "Ke",
+      "sign": 5,
+      "degree": 17.9,
+      "nakshatra": "Purva Phalguni",
+      "pada": 2,
+      "retrograde": true
+    }
+  ]
+}

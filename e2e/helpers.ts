@@ -48,3 +48,42 @@ export async function start(page: Page, path: string, name = "Priya Sharma") {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((u) => u.pathname + u.search === `/en${path === "/" ? "" : path}`);
 }
+
+const API = "http://localhost:54399/rest/v1/";
+/** The signed-in user's id and token. */
+const session = (page: Page) =>
+  page.evaluate(() => {
+    const cookie = document.cookie.split("; ").filter((c) => c.startsWith("sb-"))
+      .map((c) => decodeURIComponent(c.split("=").slice(1).join("="))).join("").replace(/^base64-/, "");
+    const token: string = JSON.parse(atob(cookie.replace(/-/g, "+").replace(/_/g, "/"))).access_token;
+    return { token, id: JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/"))).sub as string };
+  });
+export const userId = async (page: Page) => (await session(page)).id;
+
+/** Adds a row as the signed-in user. */
+export async function save(page: Page, table: string, row: object) {
+  const { token } = await session(page);
+  const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.pgrst.object+json" };
+  const r = await page.request.post(API + table, { headers, data: row });
+  expect(r.status()).toBe(201);
+  return r.json();
+}
+/** Changes a row of a table everyone may change in the mock. */
+export async function change(page: Page, table: string, id: string, row: object) {
+  const r = await page.request.patch(`${API}${table}?id=eq.${id}`, { data: row });
+  expect(r.ok()).toBe(true);
+}
+
+/** Signs in a new pandit who takes chats. */
+export async function startPandit(page: Page, name: string) {
+  await page.goto("/en/login?next=/profile");
+  await signIn(page, newPhone("99"));
+  await expect(page.getByRole("link", { name: "Pandit dashboard" })).toBeVisible();
+  const id = await userId(page);
+  await save(page, "astrologers", {
+    id, display_name: name, status: "online", bio: "", photo_url: null, skills: ["Vastu"], languages: ["Hindi"],
+    experience_years: 5, chat_rate_paise: 1500, rating_avg: 0, rating_count: 0, orders_count: 0, busy_until: null,
+    is_verified: true, can_post: true,
+  });
+  return id;
+}

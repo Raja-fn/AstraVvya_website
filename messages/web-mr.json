@@ -20,5 +20,7 @@
   "webPaymentPending": "तुमच्या पेमेंटची खात्री अजून बाकी आहे. ते लवकरच इथे दिसेल, कृपया पुन्हा पैसे भरू नका.",
   "webPaymentsUpdating": "पेमेंट सेवा अपडेट होत आहे, कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.",
   "webPremiumInApp": "AstraVvya च्या Android ॲपमध्ये प्रीमियम घ्या",
-  "webRemoveItem": "{name} काढा"
+  "webRemoveItem": "{name} काढा",
+  "webNew": "नवीन",
+  "webChatPhoto": "चॅटमध्ये पाठवलेला फोटो"
 }

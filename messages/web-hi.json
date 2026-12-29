@@ -20,5 +20,7 @@
   "webPaymentPending": "आपके भुगतान की पुष्टि अभी बाकी है। यह जल्द ही यहाँ दिखेगा, कृपया दोबारा भुगतान न करें।",
   "webPaymentsUpdating": "भुगतान सेवा अपडेट हो रही है, कृपया थोड़ी देर बाद फिर कोशिश करें।",
   "webPremiumInApp": "AstraVvya के Android ऐप में प्रीमियम लें",
-  "webRemoveItem": "{name} हटाएँ"
+  "webRemoveItem": "{name} हटाएँ",
+  "webNew": "नया",
+  "webChatPhoto": "चैट में भेजी गई फ़ोटो"
 }

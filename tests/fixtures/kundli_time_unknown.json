@@ -1,0 +1,113 @@
+{
+  "chart_json": {
+    "schema_version": 1,
+    "provider": "mock",
+    "is_sample": true,
+    "input_key": "9256c2153c7defd874a9bdc46a3ac9059b0f94d50aa46b96c7d836357605b6bd",
+    "time_known": false,
+    "ascendant": null,
+    "planets": [
+      {
+        "key": "Su",
+        "sign": 9,
+        "degree": 15.1,
+        "nakshatra": "Purva Ashadha",
+        "pada": 1,
+        "house": null,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Mo",
+        "sign": 12,
+        "degree": null,
+        "nakshatra": null,
+        "pada": null,
+        "house": null,
+        "retrograde": false,
+        "uncertain": true
+      },
+      {
+        "key": "Ma",
+        "sign": 1,
+        "degree": 22.9,
+        "nakshatra": "Bharani",
+        "pada": 3,
+        "house": null,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Me",
+        "sign": 8,
+        "degree": 29.6,
+        "nakshatra": "Jyeshtha",
+        "pada": 4,
+        "house": null,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ju",
+        "sign": 1,
+        "degree": 3.4,
+        "nakshatra": "Ashwini",
+        "pada": 2,
+        "house": null,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Ve",
+        "sign": 10,
+        "degree": 19.7,
+        "nakshatra": "Shravana",
+        "pada": 3,
+        "house": null,
+        "retrograde": false,
+        "uncertain": false
+      },
+      {
+        "key": "Sa",
+        "sign": 4,
+        "degree": 12.4,
+        "nakshatra": "Pushya",
+        "pada": 3,
+        "house": null,
+        "retrograde": true,
+        "uncertain": false
+      },
+      {
+        "key": "Ra",
+        "sign": 11,
+        "degree": 17.8,
+        "nakshatra": "Shatabhisha",
+        "pada": 4,
+        "house": null,
+        "retrograde": true,
+        "uncertain": false
+      },
+      {
+        "key": "Ke",
+        "sign": 5,
+        "degree": 17.8,
+        "nakshatra": "Purva Phalguni",
+        "pada": 2,
+        "house": null,
+        "retrograde": true,
+        "uncertain": false
+      }
+    ],
+    "doshas": [
+      {
+        "key": "mangal",
+        "status": "unknown"
+      },
+      {
+        "key": "kaal_sarp",
+        "status": "unknown"
+      }
+    ]
+  },
+  "dasha_json": null
+}

@@ -10,6 +10,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 
 import { functions, rpcs, seed } from "./fixtures.mts";
+import { realtime } from "./realtime.mts";
 
 export type Row = Record<string, unknown>;
 export interface Context {
@@ -56,15 +57,16 @@ function session(phone: string) {
   };
 }
 
-function userOf(req: IncomingMessage): string | null {
-  const token = req.headers.authorization?.split(" ")[1]?.split(".")[1];
+function userOfToken(token?: string): string | null {
   try {
-    const sub = JSON.parse(Buffer.from(token ?? "", "base64url").toString()).sub;
+    const sub = JSON.parse(Buffer.from(token?.split(".")[1] ?? "", "base64url").toString()).sub;
     return typeof sub === "string" ? sub : null;
   } catch {
     return null;
   }
 }
+
+const userOf = (req: IncomingMessage) => userOfToken(req.headers.authorization?.split(" ")[1]);
 
 /** col=eq.x, in.(a,b), is.null, not.is.null, gt/gte/lt/lte, or=(…) is ignored. */
 function matches(row: Row, params: URLSearchParams): boolean {
@@ -89,17 +91,32 @@ function matches(row: Row, params: URLSearchParams): boolean {
   return true;
 }
 
-async function body(req: IncomingMessage): Promise<Row> {
+async function bytes(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
+  return Buffer.concat(chunks);
+}
+async function body(req: IncomingMessage): Promise<Row> {
+  const data = await bytes(req);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString() || "{}") as Row;
+    return JSON.parse(data.toString() || "{}") as Row;
   } catch {
     return {};
   }
 }
 
-const OWNED = ["birth_profiles", "user_addresses", "store_orders", "pooja_bookings", "wallets", "pandit_applications", "notifications", "ai_conversations", "chat_passes", "subscriptions", "follows", "community_likes", "notification_seen", "consultations"];
+const OWNED = ["birth_profiles", "user_addresses", "store_orders", "pooja_bookings", "wallets", "pandit_applications", "notifications", "ai_conversations", "chat_passes", "subscriptions", "follows", "community_likes", "notification_seen"];
+/** Row level security: what a user may read. */
+function canSee(table: string, r: Row, userId: string | null): boolean {
+  if (table === "consultations") return userId !== null && (r.user_id === userId || r.astrologer_id === userId);
+  if (table === "messages") return !!db.consultations?.some((c) => c.id === r.consultation_id && canSee("consultations", c, userId));
+  if (table === "ai_messages") return !!db.ai_conversations?.some((c) => c.id === r.conversation_id && c.user_id === userId);
+  if (table === "notifications" && r.user_id === null) return true;
+  return !OWNED.includes(table) || r.user_id === userId;
+}
+
+/** Uploaded pictures, by path. */
+const files = new Map<string, Buffer>();
 
 /** Column defaults the site relies on. */
 const DEFAULTS: Record<string, Row> = { birth_profiles: { is_primary: false } };
@@ -132,6 +149,25 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (path.startsWith("/auth/v1/logout")) return send(204, undefined);
   if (path.startsWith("/auth/v1/")) return send(200, { keys: [] });
 
+  const file = /^\/storage\/v1\/object\/(sign\/)?(chat-attachments\/.+)$/.exec(path);
+  if (file) {
+    const [, sign, name = ""] = file;
+    if (req.method === "GET") {
+      if (!files.has(name) || !url.searchParams.has("token")) return send(400, { message: "Object not found" });
+      res.writeHead(200, { "content-type": "image/jpeg" });
+      return void res.end(files.get(name));
+    }
+    if (!db.consultations?.some((c) => name.startsWith(`chat-attachments/${c.id}/`) && canSee("consultations", c, userId))) {
+      return send(400, { statusCode: "403", message: "new row violates row-level security policy" });
+    }
+    if (sign) return send(200, { signedURL: `/object/sign/${name}?token=t` });
+    // A form upload: the picture is the last part.
+    const form = await bytes(req);
+    const from = form.lastIndexOf("\r\n\r\n") + 4;
+    files.set(name, form.subarray(from, form.lastIndexOf("\r\n--")));
+    return send(200, { Key: name, Id: randomUUID() });
+  }
+
   const rpc = /^\/rest\/v1\/rpc\/(\w+)$/.exec(path)?.[1];
   const fn = /^\/functions\/v1\/([\w-]+)$/.exec(path)?.[1];
   if (rpc || fn) {
@@ -148,7 +184,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const table = /^\/rest\/v1\/(\w+)$/.exec(path)?.[1];
   if (!table) return send(404, { message: "Not in the mock" });
   const rows = (db[table] ??= []);
-  const own = (r: Row) => !OWNED.includes(table) || r.user_id === userId;
+  const own = (r: Row) => canSee(table, r, userId);
   const single = req.headers.accept?.includes("vnd.pgrst.object");
   const reply = (found: Row[], status = 200) => {
     res.setHeader("content-range", `0-${Math.max(found.length - 1, 0)}/${found.length}`);
@@ -169,11 +205,15 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
   if (req.method === "POST") {
     const input = await body(req);
+    if (table === "messages" && !db.consultations?.some((c) => c.id === input.consultation_id && c.status === "active" && canSee("consultations", c, userId))) {
+      return send(403, { code: "42501", message: "new row violates row-level security policy" });
+    }
     const added = (Array.isArray(input) ? input : [input]).map((r: Row) => ({
       id: randomUUID(),
       user_id: userId,
       created_at: new Date().toISOString(),
       ...DEFAULTS[table],
+      ...(table === "messages" && { sender_id: userId, body: null, attachment_url: null }),
       ...r,
     }));
     rows.push(...added);
@@ -190,9 +230,33 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 }
 
 const port = Number(process.env.MOCK_PORT ?? 54399);
-createServer((req, res) => {
-  handle(req, res).catch((e) => {
-    console.error(e);
-    res.writeHead(500).end("{}");
-  });
-}).listen(port, () => console.log(`mock backend on ${port}`));
+const server = createServer((req, res) => {
+  handle(req, res)
+    .then(() => req.method !== "GET" && publish())
+    .catch((e) => {
+      console.error(e);
+      res.writeHead(500).end("{}");
+    });
+});
+const changed = realtime(server, userOfToken, canSee);
+
+/** Sends what changed in the tables the site watches since the last look. */
+const watched = ["consultations", "messages", "notifications", "wallets", "live_sessions", "astrologers"];
+const look = () => new Map(watched.map((t) => [t, new Map((db[t] ?? []).map((r) => [r, JSON.stringify(r)]))]));
+let last = look();
+function publish() {
+  const now = look();
+  for (const table of watched) {
+    const before = last.get(table)!;
+    const after = now.get(table)!;
+    for (const [row, text] of after) {
+      const old = before.get(row);
+      if (old === undefined) changed(table, "INSERT", row, {});
+      else if (old !== text) changed(table, "UPDATE", row, JSON.parse(old));
+    }
+    for (const row of before.keys()) if (!after.has(row)) changed(table, "DELETE", row, row);
+  }
+  last = now;
+}
+
+server.listen(port, () => console.log(`mock backend on ${port}`));

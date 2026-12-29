@@ -202,6 +202,7 @@ export type IconName =
   | "videocam_outlined"
   | "visibility_off_outlined"
   | "visibility_outlined"
+  | "volume_off_rounded"
   | "wb_sunny_outlined"
   | "wb_sunny_rounded"
   | "wb_twilight"

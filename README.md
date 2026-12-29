@@ -28,6 +28,6 @@ Backend changes the site needs are listed in `BACKEND_REQUESTS.md`.
 - [x] 2. Sign-in and profile
 - [x] 3. Public content
 - [x] 4. Paying
-- [ ] 5. Chat and AI
+- [x] 5. Chat and AI
 - [ ] 6. Pandit area
 - [ ] 7. Polish and launch

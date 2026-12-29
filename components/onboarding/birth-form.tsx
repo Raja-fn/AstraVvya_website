@@ -24,7 +24,7 @@ import {
 import { istToday } from "@/lib/dates";
 import { AppError, mapError } from "@/lib/errors";
 import { useErrorText } from "@/lib/use-messages";
-import { refresh, setQuery } from "@/lib/use-query";
+import { forget, setQuery } from "@/lib/use-query";
 
 import { PlaceField } from "./place-field";
 
@@ -80,7 +80,9 @@ export function BirthForm({
             : [...list, saved],
       );
       // The server dropped the old chart; load the new one when next shown.
-      refresh(`kundli:${saved.id}`);
+      for (const old of [`kundli:${saved.id}`, `life:${saved.id}`, "match:"]) {
+        forget(old);
+      }
       onSaved(saved);
     } catch (e) {
       setSaveError(mapError(e));

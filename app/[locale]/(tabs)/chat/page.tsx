@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { OpenChatBanner } from "@/components/chat/open-chat-banner";
 import { PremiumChip } from "@/components/home/premium-chip";
 import { TopBar } from "@/components/layout/top-bar";
 import { Messages } from "@/components/messages";
@@ -24,8 +25,9 @@ export default async function Page(props: Props) {
   const t = await getTranslations();
   const astrologers = await fetchAstrologers(supabasePublic());
   return (
-    <Messages groups={["astro", "home", "specialty", "premium", "start", "checkout", "pay", "chatPassPending", "poojaMinutes"]}>
+    <Messages groups={["astro", "open", "home", "specialty", "premium", "start", "checkout", "pay", "chatPassPending", "poojaMinutes"]}>
       <TopBar title={t("astroTitle")} showBack={false} actions={<PremiumChip />} />
+      <OpenChatBanner />
       <PanditList initial={astrologers} />
     </Messages>
   );

@@ -15,7 +15,7 @@ const useLives = (initial: LiveSession[]) =>
   useQuery("public:lives", () => fetchLives(supabase()), initial).data ?? initial;
 
 /** The small red LIVE tag. */
-function LiveBadge() {
+export function LiveBadge() {
   const t = useTranslations();
   return (
     <span className="rounded-pill bg-danger px-2 py-[3px] text-[12px] leading-tight font-bold text-white">
