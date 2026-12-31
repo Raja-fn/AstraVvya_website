@@ -101,6 +101,15 @@ const PLACES = [
 ];
 
 export const rpcs: Record<string, Handler> = {
+  my_payout_details: (_: Row, { userId, db }) =>
+    (db.payouts ?? []).filter((r) => r.user_id === userId).map((r) => ({
+      account_holder: r.p_account_holder, account_last4: String(r.p_account_number).slice(-4), ifsc: r.p_ifsc,
+      pan_masked: `XXXXX${String(r.p_pan).slice(-5)}`, aadhaar_last4: r.p_aadhaar_last4,
+    })),
+  save_payout_details: (q: Row, { userId, db }) => {
+    needUser(userId);
+    db.payouts = [...(db.payouts ?? []).filter((r) => r.user_id !== userId), { ...q, user_id: userId }];
+  },
   my_premium: (_: Row, { userId, db }) => (db.premium ?? []).filter((r) => r.user_id === userId),
   // What Razorpay's webhook does on the real server.
   fake_webhook: ({ order_id }: { order_id: string }, { db }) => {

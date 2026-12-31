@@ -32,3 +32,32 @@ been made; the owner makes them in the app project.
   written when a signed-in user calls the `horoscope` function. Signed-out
   visitors and search engines may see a sample or no reading.
 - **Page:** `/horoscope`, Home.
+
+## 4. Pandit payouts: 70/30 split and bank details (needed before release)
+
+- **What:** copy `backend/20261231100000_pandit_payouts.sql` from this
+  project into `supabase/migrations` and apply it. It splits each paid chat
+  and pooja (30% company, 70% pandit), stores the pandit's bank, PAN and
+  Aadhaar (last 4 digits) details, and refuses to approve a pandit without
+  them. Admins see every split in the `admin_payment_splits` view.
+- **Why:** the website and the app share this database, and only the server
+  can decide who earns what.
+- **Page:** `/profile/pandit`, `/astrologer`. **Apply it before this version
+  of the website goes live**, or both pages show an error.
+- **App:** its registration form doesn't ask for these details yet, so
+  pandits who apply there must add them on the website before approval.
+- **Unused minutes** of a prepaid chat are not shared: the pandit earns 70%
+  of the minutes used, as the server already counts them.
+
+## 5. Automatic transfers with Razorpay Route
+
+- **What:** until this exists, the split is a record and pandits are paid by
+  hand. Route sends the pandit's part to their bank from Razorpay. It needs:
+  Route turned on by Razorpay for the live account; a linked account for each
+  pandit (its `acc_...` id saved with their payout details); and a server
+  function that calls `POST /v1/payments/{id}/transfers` with the pandit's
+  paise.
+- **When to transfer:** after the pooja is completed or the chat has ended,
+  not when the user pays, because a booking can still be declined or
+  refunded and a chat's earnings are only known at its end.
+- **Why:** Razorpay's secret key is only on the server.

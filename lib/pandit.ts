@@ -204,14 +204,46 @@ export async function fetchPanditChats(
   return (rows ?? []).map(consultationFromRow);
 }
 
+/** The pandit's part of a finished pooja. */
+export interface PoojaEarning {
+  completedAt: string;
+  paise: number;
+}
+
+export async function fetchPoojaEarnings(
+  client: SupabaseClient,
+  userId: string,
+): Promise<PoojaEarning[]> {
+  const rows = await query(() =>
+    client
+      .from("pooja_bookings")
+      .select("completed_at, payout_paise")
+      .eq("astrologer_id", userId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(1000),
+  );
+  return (rows ?? [])
+    .filter((r) => r.completed_at)
+    .map((r) => ({ completedAt: r.completed_at, paise: r.payout_paise ?? 0 }));
+}
+
 /** What was earned in this month (India time), and the Premium minutes in it. */
-export function monthEarnings(chats: Consultation[], now = new Date()) {
+export function monthEarnings(
+  chats: Consultation[],
+  poojas: PoojaEarning[] = [],
+  now = new Date(),
+) {
   const month = istToday(now).slice(0, 7);
   const mine = chats.filter(
     (c) => c.startedAt && istToday(new Date(c.startedAt)).startsWith(month),
   );
   return {
-    paise: mine.reduce((sum, c) => sum + c.payoutPaise, 0),
+    paise:
+      mine.reduce((sum, c) => sum + c.payoutPaise, 0) +
+      poojas
+        .filter((p) => istToday(new Date(p.completedAt)).startsWith(month))
+        .reduce((sum, p) => sum + p.paise, 0),
     premiumMinutes: mine
       .filter((c) => c.billing === "premium")
       .reduce((sum, c) => sum + Math.floor(c.billedSeconds / 60), 0),

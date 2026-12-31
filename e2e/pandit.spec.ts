@@ -1,7 +1,18 @@
+import type { Page } from "@playwright/test";
+
 import { change, expect, newPhone, read, save, signIn, start, startPandit, test, userId } from "./helpers";
 
 const PHOTO = "public/images/horoscope_hero.webp";
 const later = new Date(Date.now() + 5 * 86_400_000).toISOString();
+
+async function fillPayout(page: Page) {
+  await page.getByLabel("Account holder's name").fill("Dev Sharma");
+  await page.getByLabel("Bank account number", { exact: true }).fill("123456789012");
+  await page.getByLabel("Account number again").fill("123456789012");
+  await page.getByLabel("IFSC code").fill("sbin0001234");
+  await page.getByLabel("PAN number").fill("abcpe1234f");
+  await page.getByLabel("Aadhaar: last 4 digits").fill("4321");
+}
 
 test("applies to be a pandit, then changes it", async ({ page }) => {
   test.setTimeout(60_000);
@@ -11,6 +22,8 @@ test("applies to be a pandit, then changes it", async ({ page }) => {
   await page.getByRole("button", { name: "Send for review" }).click();
   await expect(page.getByText("Please fix the fields marked in red.")).toBeVisible();
   await expect(page.getByText("Add at least one service.")).toBeVisible();
+
+  await expect(page.getByText("Enter the 11-character IFSC, like SBIN0001234.")).toBeVisible();
 
   await page.getByTestId("pick-photo").setInputFiles(PHOTO);
   await expect(page.getByText("Add a clear photo of yourself.")).toHaveCount(0);
@@ -29,6 +42,11 @@ test("applies to be a pandit, then changes it", async ({ page }) => {
   await sheet.getByLabel("Minutes (optional)").fill("90");
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Puja · 90 min")).toBeVisible();
+  // Nothing is sent without the bank details.
+  await page.getByRole("button", { name: "Send for review" }).click();
+  await expect(page.getByText("Enter your PAN, like ABCPE1234F.")).toBeVisible();
+  expect(await read(page, "pandit_applications")).toEqual([]);
+  await fillPayout(page);
   await page.getByRole("button", { name: "Send for review" }).click();
   await expect(page.getByText("Sent! Our team will call you to verify your details.")).toBeVisible();
   await expect(page).toHaveURL(/\/en\/profile$/);
@@ -43,6 +61,7 @@ test("applies to be a pandit, then changes it", async ({ page }) => {
   await page.goto("/en/profile");
   await page.getByRole("link", { name: /Register as a pandit.*Not approved/ }).click();
   await expect(page.getByText("Note from our team: Please add your city.")).toBeVisible();
+  await expect(page.getByText("•••• 9012")).toBeVisible();
   await page.getByLabel("City").fill("Pune");
   await page.getByRole("button", { name: "Send changes" }).click();
   await expect(page.getByText("Changes sent for review.")).toBeVisible();
@@ -52,6 +71,22 @@ test("applies to be a pandit, then changes it", async ({ page }) => {
   await page.goto("/en/profile/pandit");
   await expect(page.getByLabel("City")).toBeDisabled();
   await expect(page.getByRole("button", { name: "Send changes" })).toBeDisabled();
+});
+
+test("a pandit adds bank details later and sees their share", async ({ page }) => {
+  const id = await startPandit(page, "Acharya Dev");
+  await save(page, "pooja_bookings", {
+    astrologer_id: id, kind: "home", title: "Havan", price_paise: 210_000, payout_paise: 147_000, status: "completed",
+    scheduled_at: new Date().toISOString(), completed_at: new Date().toISOString(), devotee_name: "Asha", phone: "9876543210",
+  });
+  await page.goto("/en/astrologer");
+  await expect(page.getByText("₹1,470")).toBeVisible();
+  await expect(page.getByText("You get 70% of every paid chat and pooja. AstraVvya keeps 30%.")).toBeVisible();
+  await page.getByRole("button", { name: "Add details" }).click();
+  await fillPayout(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("XXXXX1234F")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add details" })).toHaveCount(0);
 });
 
 test("a pandit goes online, hears about a request and takes it", async ({ page, browser }, info) => {

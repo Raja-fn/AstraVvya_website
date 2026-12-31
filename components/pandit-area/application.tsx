@@ -32,12 +32,14 @@ import {
   type ApplicationForm,
   type PanditApplication,
 } from "@/lib/pandit";
+import { EMPTY_PAYOUT, payoutProblems, savePayout, type SavedPayout } from "@/lib/payout";
 import { supabase } from "@/lib/supabase/client";
 import { showToast } from "@/lib/toast";
 import { useShowError } from "@/lib/use-messages";
 import { refresh, useQuery } from "@/lib/use-query";
 
 import { useFilePicker, useObjectUrl } from "./media-input";
+import { PayoutFields, PayoutSummary, usePayout } from "./payout";
 
 /** What happens after applying, for someone who hasn't yet. */
 function IntroCard() {
@@ -245,7 +247,7 @@ function ServiceEditor({
   );
 }
 
-function Form({ app }: { app: PanditApplication | null }) {
+function Form({ app, saved }: { app: PanditApplication | null; saved: SavedPayout | null }) {
   const t = useTranslations();
   const goBack = useGoBack("/profile");
   const showError = useShowError();
@@ -255,6 +257,9 @@ function Form({ app }: { app: PanditApplication | null }) {
   const [checked, setChecked] = useState<ReadonlySet<ApplicationField>>(new Set());
   /** The service being edited: its place in the list, or -1 for a new one. */
   const [editing, setEditing] = useState<number | null>(null);
+  const [payout, setPayout] = useState(EMPTY_PAYOUT);
+  const [changingPayout, setChangingPayout] = useState(!saved);
+  const [payoutChecked, setPayoutChecked] = useState(false);
   const [sending, setSending] = useState(false);
   const top = useRef<HTMLFormElement>(null);
   const picker = useFilePicker(false, (m) => setPhoto(m.file));
@@ -273,7 +278,8 @@ function Form({ app }: { app: PanditApplication | null }) {
   const send = async () => {
     const wrong = Object.keys(problems) as ApplicationField[];
     setChecked(new Set(wrong));
-    if (wrong.length) {
+    setPayoutChecked(true);
+    if (wrong.length || (changingPayout && Object.keys(payoutProblems(payout)).length)) {
       showToast(t("panditFixErrors"));
       requestAnimationFrame(() =>
         top.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center" }),
@@ -289,7 +295,9 @@ function Form({ app }: { app: PanditApplication | null }) {
         set({ photoUrl });
         setPhoto(null);
       }
+      if (changingPayout) await savePayout(supabase(), payout);
       await sendApplication(supabase(), userId!, app?.id ?? null, { ...f, photoUrl });
+      refresh("payout:");
       refresh("pandit-application:");
       refresh("pandit-status:");
       showToast(t(app ? "panditResent" : "panditSent"));
@@ -454,6 +462,19 @@ function Form({ app }: { app: PanditApplication | null }) {
           )}
         </Section>
 
+        <Section title={t("payoutTitle")} subtitle={t("payoutHelp")}>
+          {saved && !changingPayout ? (
+            <>
+              <PayoutSummary saved={saved} />
+              {!off && (
+                <TextButton label={t("payoutChange")} onClick={() => setChangingPayout(true)} />
+              )}
+            </>
+          ) : (
+            <PayoutFields value={payout} checked={payoutChecked} disabled={off} onChange={setPayout} />
+          )}
+        </Section>
+
         <div className="space-y-3.5">
           <p className="t-caption-small text-text-secondary">{t("panditConsent")}</p>
           <PrimaryButton
@@ -493,9 +514,14 @@ export function PanditApplicationPage() {
   const query = useQuery(userId && `pandit-application:${userId}`, () =>
     fetchApplication(supabase(), userId!),
   );
+  const payout = usePayout();
   return (
     <QueryView query={query}>
-      {(app) => <Form key={`${app?.id}:${app?.status}`} app={app} />}
+      {(app) => (
+        <QueryView query={payout}>
+          {(saved) => <Form key={`${app?.id}:${app?.status}`} app={app} saved={saved} />}
+        </QueryView>
+      )}
     </QueryView>
   );
 }

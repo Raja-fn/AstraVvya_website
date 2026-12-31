@@ -8,7 +8,7 @@ export default async function Page(props: PageProps<"/[locale]/astrologer">) {
   await pageLocale(props);
   return (
     <Messages
-      groups={["dash", "live", "chatAstrologer", "chatAccept", "chatDecline", "chatInProgress", "chatFreeForThem", "profileLogOut", "logout"]}
+      groups={["dash", "payout", "live", "chatAstrologer", "chatAccept", "chatDecline", "chatInProgress", "chatFreeForThem", "profileLogOut", "logout"]}
     >
       <Dashboard />
     </Messages>

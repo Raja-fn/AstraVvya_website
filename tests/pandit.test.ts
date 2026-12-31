@@ -81,9 +81,13 @@ describe("dashboard", () => {
           chat("2026-06-10T10:00:00Z", 200, "premium", 185),
           chat(null, 5000),
         ],
+        [
+          { completedAt: "2026-05-31T20:00:00Z", paise: 147_000 },
+          { completedAt: "2026-05-31T10:00:00Z", paise: 9 },
+        ],
         now,
       ),
-    ).toEqual({ paise: 300, premiumMinutes: 3 });
+    ).toEqual({ paise: 147_300, premiumMinutes: 3 });
   });
 });
 

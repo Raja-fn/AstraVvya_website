@@ -11,7 +11,7 @@ export default async function Page(props: PageProps<"/[locale]/profile/pandit">)
   await pageLocale(props);
   const t = await getTranslations();
   return (
-    <Messages groups={["pandit", "specialty", "serviceKindName", "languageName", "communityVideoError", "mediaTooBig"]}>
+    <Messages groups={["pandit", "payout", "specialty", "serviceKindName", "languageName", "communityVideoError", "mediaTooBig"]}>
       <TopBar title={t("panditRegisterTitle")} backTo="/profile" narrow />
       <div className="page-narrow pt-2 pb-16"><PanditApplicationPage /></div>
     </Messages>

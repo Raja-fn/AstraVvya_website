@@ -22,13 +22,15 @@ import {
   type Consultation,
 } from "@/lib/consultations";
 import { formatMoney, perMinute } from "@/lib/money";
-import { monthEarnings, setOnline } from "@/lib/pandit";
+import { fetchPoojaEarnings, monthEarnings, setOnline } from "@/lib/pandit";
+import { PANDIT_SHARE } from "@/lib/payout";
 import { supabase } from "@/lib/supabase/client";
 import { showToast } from "@/lib/toast";
 import { useShowError } from "@/lib/use-messages";
 import { useSeconds } from "@/lib/use-now";
-import { refresh } from "@/lib/use-query";
+import { refresh, useQuery } from "@/lib/use-query";
 
+import { PayoutCard } from "./payout";
 import { putPanditChat, useIsPandit, useMyListing, usePanditChats } from "./use-pandit";
 
 function StatusCard({ me }: { me: Astrologer }) {
@@ -101,9 +103,10 @@ function StatusCard({ me }: { me: Astrologer }) {
   );
 }
 
-function EarningsCard({ chats }: { chats: Consultation[] }) {
+function EarningsCard({ me, chats }: { me: Astrologer; chats: Consultation[] }) {
   const t = useTranslations();
-  const { paise, premiumMinutes } = monthEarnings(chats);
+  const poojas = useQuery(`pooja-earnings:${me.id}`, () => fetchPoojaEarnings(supabase(), me.id));
+  const { paise, premiumMinutes } = monthEarnings(chats, poojas.data);
   return (
     <AppCard>
       <div className="flex items-center gap-3">
@@ -111,6 +114,9 @@ function EarningsCard({ chats }: { chats: Consultation[] }) {
         <div>
           <p className="t-caption text-text-secondary">{t("dashEarnedMonth")}</p>
           <p className="t-price text-accent">{formatMoney(paise)}</p>
+          <p className="t-caption-small text-text-secondary">
+            {t("payoutShare", { pandit: PANDIT_SHARE, company: 100 - PANDIT_SHARE })}
+          </p>
           {premiumMinutes > 0 && (
             <p className="t-caption-small text-text-secondary">
               {t("dashPremiumMinutes", { minutes: premiumMinutes })}
@@ -313,7 +319,8 @@ export function Dashboard() {
                       label={t("dashOpenApp")}
                       href="/"
                     />
-                    <EarningsCard chats={chats.data ?? []} />
+                    <EarningsCard me={me} chats={chats.data ?? []} />
+                    <PayoutCard />
                   </div>
                   <div>
                     <QueryView query={chats}>{(all) => <Chats chats={all} />}</QueryView>
