@@ -44,5 +44,6 @@
   "payoutAdd": "વિગતો ઉમેરો",
   "payoutMissing": "તમારી બેંક, પાન અને આધારની વિગતો ઉમેરો, જેથી અમે તમને ચુકવણી કરી શકીએ.",
   "payoutSaved": "વિગતો સચવાઈ ગઈ.",
-  "payoutShare": "દરેક પેઇડ ચેટ અને પૂજાના {pandit}% તમને મળે છે. {company}% AstraVvya રાખે છે."
+  "payoutShare": "દરેક પેઇડ ચેટ અને પૂજાના {pandit}% તમને મળે છે. {company}% AstraVvya રાખે છે.",
+  "webPhotoCredit": "ફોટો: {author}, {licence}, કદ બદલ્યું"
 }

@@ -34,7 +34,7 @@ export function Photo({
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
-          unoptimized={!src.startsWith(`${env.supabaseUrl}/storage/`)}
+          unoptimized={!src.startsWith("/images/") && !src.startsWith(`${env.supabaseUrl}/storage/`)}
           onError={() => setFailed(src)}
           className="object-cover"
         />

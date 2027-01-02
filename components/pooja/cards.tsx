@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/misc";
 import { Photo } from "@/components/ui/photo";
 import { Link } from "@/i18n/navigation";
+import { photoCredit } from "@/lib/mandir-photos";
 import { formatMoney } from "@/lib/money";
 import {
   KIND_ICONS,
@@ -61,6 +62,20 @@ export function MandirImage({
         )}
       </div>
     </Photo>
+  );
+}
+
+/** Who took one of our mandir photos. Nothing for any other picture. */
+export function PhotoCredit({ slug, imageUrl }: { slug: string | null; imageUrl: string | null }) {
+  const t = useTranslations();
+  const credit = photoCredit(slug, imageUrl);
+  if (!credit) return null;
+  return (
+    <p className="t-caption-small mt-5 text-text-secondary">
+      <a href={credit.url} target="_blank" rel="noreferrer" className="underline">
+        {t("webPhotoCredit", { author: credit.author, licence: credit.licence })}
+      </a>
+    </p>
   );
 }
 

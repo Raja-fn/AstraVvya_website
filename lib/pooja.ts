@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { IconName } from "@/components/ui/icon";
 
 import { query } from "./backend";
+import { mandirPhoto } from "./mandir-photos";
 
 export const POOJA_KINDS = ["home", "online", "temple"] as const;
 export type PoojaKind = (typeof POOJA_KINDS)[number];
@@ -76,7 +77,7 @@ export const templeFromRow = (r: any): Temple => ({
   name: r.name,
   deity: r.deity ?? "",
   about: r.about ?? "",
-  imageUrl: r.image_url ?? null,
+  imageUrl: r.image_url || mandirPhoto(r.slug),
   city: r.city ?? "",
   place: [r.city, r.state].filter(Boolean).join(", "),
 });
@@ -98,7 +99,7 @@ export function packageFromRow(r: any): PoojaPackage {
         ? [r.temple_name, r.temple_city].filter(Boolean).join(", ")
         : null,
     templeSlug: r.temple_slug ?? null,
-    imageUrl: r.image_url ?? null,
+    imageUrl: r.image_url || mandirPhoto(r.temple_slug),
     panditName: r.astrologers?.display_name ?? null,
     panditPhotoUrl: r.astrologers?.photo_url ?? null,
   };

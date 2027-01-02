@@ -44,5 +44,6 @@
   "payoutAdd": "जानकारी जोड़ें",
   "payoutMissing": "अपनी बैंक, पैन और आधार की जानकारी जोड़ें, ताकि हम आपको भुगतान कर सकें।",
   "payoutSaved": "जानकारी सेव हो गई।",
-  "payoutShare": "हर सशुल्क चैट और पूजा का {pandit}% आपको मिलता है। {company}% AstraVvya रखता है।"
+  "payoutShare": "हर सशुल्क चैट और पूजा का {pandit}% आपको मिलता है। {company}% AstraVvya रखता है।",
+  "webPhotoCredit": "फ़ोटो: {author}, {licence}, आकार बदला गया"
 }

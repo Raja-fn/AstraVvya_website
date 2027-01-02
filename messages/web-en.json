@@ -44,5 +44,6 @@
   "payoutAdd": "Add details",
   "payoutMissing": "Add your bank, PAN and Aadhaar details so we can pay you.",
   "payoutSaved": "Details saved.",
-  "payoutShare": "You get {pandit}% of every paid chat and pooja. AstraVvya keeps {company}%."
+  "payoutShare": "You get {pandit}% of every paid chat and pooja. AstraVvya keeps {company}%.",
+  "webPhotoCredit": "Photo: {author}, {licence}, resized"
 }

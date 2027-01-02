@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { TopBar } from "@/components/layout/top-bar";
-import { MandirImage, PackageCard } from "@/components/pooja/cards";
+import { MandirImage, PackageCard, PhotoCredit } from "@/components/pooja/cards";
 import { Enter } from "@/components/ui/enter";
 import { Icon } from "@/components/ui/icon";
 import { Pill } from "@/components/ui/misc";
@@ -85,6 +85,7 @@ export default async function Page(props: Props) {
             <EmptyView title={t("mandirNoPoojas")} />
           )}
         </section>
+        <PhotoCredit slug={temple.slug} imageUrl={temple.imageUrl} />
       </div>
     </div>
   );

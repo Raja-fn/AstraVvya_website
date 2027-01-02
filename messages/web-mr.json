@@ -44,5 +44,6 @@
   "payoutAdd": "माहिती जोडा",
   "payoutMissing": "तुमची बँक, पॅन आणि आधार माहिती जोडा, म्हणजे आम्ही तुम्हाला पैसे देऊ शकू.",
   "payoutSaved": "माहिती जतन झाली.",
-  "payoutShare": "प्रत्येक सशुल्क चॅट आणि पूजेचे {pandit}% तुम्हाला मिळतात. {company}% AstraVvya ठेवते."
+  "payoutShare": "प्रत्येक सशुल्क चॅट आणि पूजेचे {pandit}% तुम्हाला मिळतात. {company}% AstraVvya ठेवते.",
+  "webPhotoCredit": "फोटो: {author}, {licence}, आकार बदलला"
 }

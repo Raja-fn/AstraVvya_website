@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { ActionBar } from "@/components/layout/action-bar";
 import { TopBar } from "@/components/layout/top-bar";
-import { PackageImage, PackagePills } from "@/components/pooja/cards";
+import { PackageImage, PackagePills, PhotoCredit } from "@/components/pooja/cards";
 import { Avatar } from "@/components/ui/avatar";
 import { PrimaryButton } from "@/components/ui/buttons";
 import { Icon } from "@/components/ui/icon";
@@ -120,6 +120,7 @@ export default async function Page(props: Props) {
               </ul>
             </section>
           )}
+          <PhotoCredit slug={p.templeSlug} imageUrl={p.imageUrl} />
           <div className="md:mt-6">
             <ActionBar>
               <p className="t-price pr-2 text-[22px] text-accent">
