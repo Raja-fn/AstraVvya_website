@@ -45,5 +45,21 @@
   "payoutMissing": "તમારી બેંક, પાન અને આધારની વિગતો ઉમેરો, જેથી અમે તમને ચુકવણી કરી શકીએ.",
   "payoutSaved": "વિગતો સચવાઈ ગઈ.",
   "payoutShare": "દરેક પેઇડ ચેટ અને પૂજાના {pandit}% તમને મળે છે. {company}% AstraVvya રાખે છે.",
-  "webPhotoCredit": "ફોટો: {author}, {licence}, કદ બદલ્યું"
+  "webPhotoCredit": "ફોટો: {author}, {licence}, કદ બદલ્યું",
+  "webOrderPlacedBody": "આભાર. મોકલાશે ત્યારે અમે તમને જણાવીશું.",
+  "webPayHow": "તમે કેવી રીતે ચુકવણી કરવા માંગો છો?",
+  "webPayOnline": "ઑનલાઇન ચુકવણી",
+  "webPayOnlineBody": "UPI, કાર્ડ અને નેટ બેંકિંગ",
+  "webCod": "કેશ ઓન ડિલિવરી",
+  "webCodBody": "ઑર્ડર મળે ત્યારે ચુકવો",
+  "webCodLimit": "ફક્ત {amount} સુધીના ઑર્ડર માટે",
+  "webCodPlace": "ઑર્ડર કરો, ડિલિવરી પર {amount} ચુકવો",
+  "webCodDue": "ડિલિવરી પર {amount} રોકડા ચુકવો",
+  "webCodTooMany": "તમારા 3 કેશ ઓન ડિલિવરી ઑર્ડર પહેલેથી આવી રહ્યા છે. કૃપા કરીને ઑનલાઇન ચુકવો.",
+  "webPayNow": "હમણાં ચુકવો",
+  "webPayNowBody": "ઑનલાઇન, બુકિંગ માટે",
+  "webPayAfter": "પૂજા પછી ચુકવો",
+  "webPayAfterBody": "પંડિતજીને",
+  "webAdvanceNote": "તમે એક ભાગ હમણાં અને બાકીના પૂજા પછી પંડિતજીને ચુકવો છો. પંડિતજી પૂજા ન કરી શકે, તો તમે ચૂકવેલા પૈસા પાછા મળશે.",
+  "webAdvancePaid": "{paid} ઑનલાઇન ચૂકવ્યા, {rest} પૂજા પછી પંડિતજીને"
 }

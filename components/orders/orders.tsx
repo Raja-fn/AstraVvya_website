@@ -51,6 +51,11 @@ function OrderCard({ o }: { o: StoreOrder }) {
           {formatMoney(o.totalPaise)}
         </span>
       </div>
+      {o.cod && ["paid", "shipped"].includes(o.status) && (
+        <p className="t-caption mt-2.5 text-text-secondary">
+          {t("webCodDue", { amount: formatMoney(o.totalPaise) })}
+        </p>
+      )}
       {o.trackingUrl && (
         <div className="-mb-2 text-right">
           <TextButton

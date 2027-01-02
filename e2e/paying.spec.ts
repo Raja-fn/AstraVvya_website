@@ -99,6 +99,26 @@ test("buys from the store", async ({ page }) => {
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
+test("orders with cash on delivery, up to the limit", async ({ page }) => {
+  await toCheckout(page);
+  await page.getByRole("radio", { name: /Cash on delivery/ }).check();
+  const sent = page.waitForRequest(/place_cod_order/);
+  await page.getByRole("button", { name: "Place order, pay ₹499.50 on delivery" }).click();
+  expect((await sent).postDataJSON().p_items).toEqual([{ product_id: id(42), quantity: 1 }]);
+  await expect(page.getByRole("heading", { name: "Order placed!" })).toBeVisible();
+  await page.getByRole("link", { name: "View my orders" }).click();
+  await expect(page.getByText("Pay ₹499.50 in cash on delivery")).toBeVisible();
+  // Three malas are over the test limit of ₹1,000.
+  await page.goto(`/en/store/product/${id(42)}`);
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await page.goto("/en/store/cart");
+  for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Add one Rudraksha Mala" }).click();
+  await page.getByRole("link", { name: "Checkout" }).click();
+  await expect(page.getByText("Only for orders up to ₹1,000")).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Pay ₹1,498.50" })).toBeEnabled();
+});
+
 test("keeps the cart when a payment is closed or declined", async ({ page }) => {
   await toCheckout(page);
   const payButton = page.getByRole("button", { name: "Pay ₹499.50" });
@@ -135,7 +155,8 @@ test("doesn't call an order paid until the server does", async ({ page }) => {
 
 test("books a pooja at home", async ({ page }) => {
   await start(page, `/pooja/package/${id(23)}/book`);
-  const payButton = page.getByRole("button", { name: "Pay ₹11,000" });
+  const payButton = page.getByRole("button", { name: "Pay ₹3,300" });
+  await expect(page.getByText("₹7,700")).toBeVisible();
   await payButton.click();
   await expect(page.getByLabel("Choose a date")).toBeFocused();
   const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
@@ -157,9 +178,12 @@ test("books a pooja at home", async ({ page }) => {
   const body = (await sent).postDataJSON();
   expect(Object.keys(body).sort()).toEqual(["address_id", "devotee_name", "package_id", "phone", "scheduled_at"]);
   expect(body.scheduled_at).toBe(`${day}T01:00:00.000Z`);
+  await expect(page.getByRole("button", { name: "Fake: pay", exact: true })).toBeVisible();
+  expect(await opened(page)).toMatchObject({ amount: 330_000 });
   await razorpay(page, "pay");
   await expect(page.getByText("Pooja booked! The pandit will confirm soon.")).toBeVisible();
   await expect(page.getByText("Waiting for the pandit")).toBeVisible();
+  await expect(page.getByText("₹3,300 paid online, ₹7,700 to the pandit after the pooja")).toBeVisible();
   await expect(page.getByText(/, 6:30 AM$/)).toBeVisible();
   await expect(page.getByText("12 MG Road, Pune, Maharashtra, 411001")).toBeVisible();
 });

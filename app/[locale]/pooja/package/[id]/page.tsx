@@ -8,6 +8,7 @@ import { PackageImage, PackagePills, PhotoCredit } from "@/components/pooja/card
 import { Avatar } from "@/components/ui/avatar";
 import { PrimaryButton } from "@/components/ui/buttons";
 import { Icon } from "@/components/ui/icon";
+import { PaymentPlan } from "@/components/pooja/payment-plan";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/money";
 import { pageLocale, publicMeta } from "@/lib/page";
@@ -121,6 +122,11 @@ export default async function Page(props: Props) {
             </section>
           )}
           <PhotoCredit slug={p.templeSlug} imageUrl={p.imageUrl} />
+          {p.advancePaise < p.pricePaise && (
+            <div className="mt-5">
+              <PaymentPlan now={p.advancePaise} later={p.pricePaise - p.advancePaise} />
+            </div>
+          )}
           <div className="md:mt-6">
             <ActionBar>
               <p className="t-price pr-2 text-[22px] text-accent">

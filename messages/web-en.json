@@ -45,5 +45,21 @@
   "payoutMissing": "Add your bank, PAN and Aadhaar details so we can pay you.",
   "payoutSaved": "Details saved.",
   "payoutShare": "You get {pandit}% of every paid chat and pooja. AstraVvya keeps {company}%.",
-  "webPhotoCredit": "Photo: {author}, {licence}, resized"
+  "webPhotoCredit": "Photo: {author}, {licence}, resized",
+  "webOrderPlacedBody": "Thank you. We'll let you know when it ships.",
+  "webPayHow": "How do you want to pay?",
+  "webPayOnline": "Pay online",
+  "webPayOnlineBody": "UPI, cards and net banking",
+  "webCod": "Cash on delivery",
+  "webCodBody": "Pay when your order arrives",
+  "webCodLimit": "Only for orders up to {amount}",
+  "webCodPlace": "Place order, pay {amount} on delivery",
+  "webCodDue": "Pay {amount} in cash on delivery",
+  "webCodTooMany": "You already have 3 cash on delivery orders on the way. Please pay online.",
+  "webPayNow": "Pay now",
+  "webPayNowBody": "Online, to book",
+  "webPayAfter": "Pay after the pooja",
+  "webPayAfterBody": "To the pandit",
+  "webAdvanceNote": "You pay a part now and the rest to the pandit after the pooja. If the pandit can't do it, you get back what you paid.",
+  "webAdvancePaid": "{paid} paid online, {rest} to the pandit after the pooja"
 }

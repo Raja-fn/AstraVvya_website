@@ -9,6 +9,8 @@ export interface StoreOrder {
   id: string;
   status: string;
   totalPaise: number;
+  /** To be paid in cash on delivery. */
+  cod: boolean;
   createdAt: string;
   trackingUrl: string | null;
   items: { name: string; imageUrl: string | null; quantity: number }[];
@@ -22,6 +24,7 @@ export const orderFromRow = (r: any): StoreOrder => ({
   id: r.id,
   status: r.status,
   totalPaise: r.total_paise,
+  cod: r.payment_gateway === "cod",
   createdAt: r.created_at,
   trackingUrl: webLink(r.tracking_url),
   items: (r.store_order_items ?? []).map((i: any) => ({
@@ -36,7 +39,7 @@ export async function fetchOrders(client: SupabaseClient): Promise<StoreOrder[]>
     client
       .from("store_orders")
       .select(
-        "id, status, total_paise, created_at, tracking_url, store_order_items(name, image_url, unit_price_paise, quantity)",
+        "id, status, total_paise, payment_gateway, created_at, tracking_url, store_order_items(name, image_url, unit_price_paise, quantity)",
       )
       // Unpaid attempts aren't orders yet.
       .neq("status", "created")
@@ -51,6 +54,8 @@ export interface PoojaBooking {
   kind: PoojaKind;
   title: string;
   pricePaise: number;
+  /** What was paid online; less than the price when the rest is paid in person. */
+  advancePaise: number;
   scheduledAt: string;
   status: string;
   place: string | null;
@@ -68,6 +73,7 @@ export function bookingFromRow(r: any): PoojaBooking {
     kind: POOJA_KINDS.find((k) => k === r.kind) ?? "online",
     title: r.title,
     pricePaise: r.price_paise,
+    advancePaise: r.advance_paise ?? r.price_paise,
     scheduledAt: r.scheduled_at,
     status: r.status,
     place: r.temple_name
@@ -93,7 +99,7 @@ export async function fetchBookings(
     client
       .from("pooja_bookings")
       .select(
-        "id, kind, title, temple_name, temple_city, price_paise, scheduled_at, address, devotee_name, gotra, phone, notes, status, pandit_note, proof_url, astrologers(display_name)",
+        "id, kind, title, temple_name, temple_city, price_paise, advance_paise, scheduled_at, address, devotee_name, gotra, phone, notes, status, pandit_note, proof_url, astrologers(display_name)",
       )
       .eq("user_id", userId)
       // Unpaid attempts aren't bookings yet.

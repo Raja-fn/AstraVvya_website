@@ -19,9 +19,11 @@ import { showToast } from "@/lib/toast";
 import { useToday } from "@/lib/use-now";
 import { refresh } from "@/lib/use-query";
 
+import { PaymentPlan } from "./payment-plan";
+
 const EMPTY = { date: "", time: "", name: "", phone: "", gotra: "", notes: "" };
 
-/** Pick a time, fill in the devotee's details and pay the full price. */
+/** Pick a time, fill in the devotee's details and pay the price, or the advance. */
 export function BookPooja({ p, today: renderedOn }: { p: PoojaPackage; today: string }) {
   const t = useTranslations();
   const router = useRouter();
@@ -81,6 +83,7 @@ export function BookPooja({ p, today: renderedOn }: { p: PoojaPackage; today: st
     router.replace("/pooja/bookings");
   };
 
+  const later = p.pricePaise - p.advancePaise;
   const timeWrong = problem === "poojaNeedTime";
   return (
     <div className="page-narrow space-y-6 pt-3 pb-16">
@@ -163,11 +166,12 @@ export function BookPooja({ p, today: renderedOn }: { p: PoojaPackage; today: st
       )}
 
       <div className="space-y-4">
-        <StatusBanner icon="verified_user_outlined" message={t("poojaPayNote")} />
+        {later > 0 && <PaymentPlan now={p.advancePaise} later={later} />}
+        <StatusBanner icon="verified_user_outlined" message={t(later ? "webAdvanceNote" : "poojaPayNote")} />
         <PrimaryButton
           type="submit"
           form="book"
-          label={t("poojaPay", { amount: formatMoney(p.pricePaise) })}
+          label={t("poojaPay", { amount: formatMoney(p.advancePaise) })}
           isLoading={busy}
         />
       </div>

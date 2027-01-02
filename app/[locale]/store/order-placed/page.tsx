@@ -19,7 +19,7 @@ export default async function Page(props: PageProps<"/[locale]/store/order-place
       </span>
       <Enter index={2}>
         <h1 className="t-screen-title mt-7 text-text-primary">{t("orderPlacedTitle")}</h1>
-        <p className="t-body mt-2.5 text-text-body">{t("orderPlacedBody")}</p>
+        <p className="t-body mt-2.5 text-text-body">{t("webOrderPlacedBody")}</p>
       </Enter>
       <Enter index={4} className="mt-10 w-full max-w-sm space-y-2.5">
         <PrimaryButton

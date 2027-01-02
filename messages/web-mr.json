@@ -45,5 +45,21 @@
   "payoutMissing": "तुमची बँक, पॅन आणि आधार माहिती जोडा, म्हणजे आम्ही तुम्हाला पैसे देऊ शकू.",
   "payoutSaved": "माहिती जतन झाली.",
   "payoutShare": "प्रत्येक सशुल्क चॅट आणि पूजेचे {pandit}% तुम्हाला मिळतात. {company}% AstraVvya ठेवते.",
-  "webPhotoCredit": "फोटो: {author}, {licence}, आकार बदलला"
+  "webPhotoCredit": "फोटो: {author}, {licence}, आकार बदलला",
+  "webOrderPlacedBody": "धन्यवाद. पाठवल्यावर आम्ही तुम्हाला कळवू.",
+  "webPayHow": "तुम्हाला पैसे कसे द्यायचे आहेत?",
+  "webPayOnline": "ऑनलाइन पेमेंट",
+  "webPayOnlineBody": "UPI, कार्ड आणि नेट बँकिंग",
+  "webCod": "कॅश ऑन डिलिव्हरी",
+  "webCodBody": "ऑर्डर मिळाल्यावर पैसे द्या",
+  "webCodLimit": "फक्त {amount} पर्यंतच्या ऑर्डरसाठी",
+  "webCodPlace": "ऑर्डर करा, डिलिव्हरीवर {amount} द्या",
+  "webCodDue": "डिलिव्हरीवर {amount} रोख द्या",
+  "webCodTooMany": "तुमच्या 3 कॅश ऑन डिलिव्हरी ऑर्डर आधीच येत आहेत. कृपया ऑनलाइन पैसे द्या.",
+  "webPayNow": "आता द्या",
+  "webPayNowBody": "ऑनलाइन, बुकिंगसाठी",
+  "webPayAfter": "पूजेनंतर द्या",
+  "webPayAfterBody": "पंडितजींना",
+  "webAdvanceNote": "तुम्ही एक भाग आता आणि उरलेले पूजेनंतर पंडितजींना देता. पंडितजी पूजा करू शकले नाहीत, तर तुम्ही दिलेले पैसे परत मिळतील.",
+  "webAdvancePaid": "{paid} ऑनलाइन दिले, {rest} पूजेनंतर पंडितजींना"
 }

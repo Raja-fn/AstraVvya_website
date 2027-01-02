@@ -60,6 +60,8 @@ export interface PoojaPackage {
   includes: string[];
   durationMinutes: number;
   pricePaise: number;
+  /** Paid online when booking; the rest goes to the pandit after the pooja. */
+  advancePaise: number;
   /** "Kashi Vishwanath, Varanasi" for a temple pooja. */
   place: string | null;
   templeSlug: string | null;
@@ -69,7 +71,7 @@ export interface PoojaPackage {
 }
 
 const COLUMNS =
-  "id, astrologer_id, kind, category, title, description, includes, duration_minutes, price_paise, temple_name, temple_city, temple_slug, image_url, astrologers(display_name, photo_url)";
+  "id, astrologer_id, kind, category, title, description, includes, duration_minutes, price_paise, advance_paise, temple_name, temple_city, temple_slug, image_url, astrologers(display_name, photo_url)";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- rows from the database */
 export const templeFromRow = (r: any): Temple => ({
@@ -94,6 +96,7 @@ export function packageFromRow(r: any): PoojaPackage {
     includes: r.includes ?? [],
     durationMinutes: r.duration_minutes ?? 60,
     pricePaise: r.price_paise,
+    advancePaise: r.advance_paise ?? r.price_paise,
     place:
       kind === "temple" && r.temple_name
         ? [r.temple_name, r.temple_city].filter(Boolean).join(", ")

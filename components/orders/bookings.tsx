@@ -64,6 +64,15 @@ export function BookingCard({
       {b.panditName && (
         <Detail icon="person_outline" text={t("poojaBy", { name: b.panditName })} />
       )}
+      {b.advancePaise < b.pricePaise && ["paid", "confirmed", "completed"].includes(b.status) && (
+        <Detail
+          icon="account_balance_wallet_rounded"
+          text={t("webAdvancePaid", {
+            paid: formatMoney(b.advancePaise),
+            rest: formatMoney(b.pricePaise - b.advancePaise),
+          })}
+        />
+      )}
       {details.map(([icon, text]) => text && <Detail key={icon} icon={icon} text={text} />)}
       {b.panditNote && (
         <div className="mt-2.5 rounded-chip bg-accent-tint p-2.5">

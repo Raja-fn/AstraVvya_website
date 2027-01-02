@@ -61,3 +61,17 @@ been made; the owner makes them in the app project.
   not when the user pays, because a booking can still be declined or
   refunded and a chat's earnings are only known at its end.
 - **Why:** Razorpay's secret key is only on the server.
+
+## 6. Advance for poojas at home, and cash on delivery
+
+- **What:** run `backend/20270103100000_advance_and_cod.sql` (after the file
+  in request 4) and copy it into `supabase/migrations`. Poojas at home take
+  30% online and the rest is paid to the pandit after the pooja. Store orders
+  up to `store_cod_max_paise` (₹2,000) can be paid on delivery.
+- **Why:** only the server sets what is charged. The payment functions need
+  no change.
+- **Page:** `/poojas`, `/pooja/...`, `/store/checkout`. **Run it before this
+  version of the website goes live**, or the pooja pages show an error.
+- **Admin:** a cash order has status `paid` (customers see "Confirmed") and
+  `payment_gateway` `cod`. The cash still has to be collected.
+- **App:** it charges the advance too, but still shows only the full price.

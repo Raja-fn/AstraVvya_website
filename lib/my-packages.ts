@@ -145,7 +145,7 @@ export async function fetchPanditBookings(
     client
       .from("pooja_bookings")
       .select(
-        "id, kind, title, temple_name, temple_city, price_paise, scheduled_at, address, devotee_name, gotra, phone, notes, status, pandit_note, proof_url",
+        "id, kind, title, temple_name, temple_city, price_paise, advance_paise, scheduled_at, address, devotee_name, gotra, phone, notes, status, pandit_note, proof_url",
       )
       .eq("astrologer_id", userId)
       // Unpaid attempts aren't bookings yet.

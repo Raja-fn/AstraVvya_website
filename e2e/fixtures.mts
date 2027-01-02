@@ -53,7 +53,7 @@ export const seed = (): Record<string, Row[]> => ({
   pooja_packages: [
     pooja(21, "Rudrabhishek", 210000, { kind: "temple", category: "temple", temple_slug: "somnath", temple_name: "Somnath Temple", temple_city: "Veraval" }),
     pooja(22, "Laghu Rudra", 110000, { kind: "temple", category: "temple", temple_slug: "somnath", temple_name: "Somnath Temple", temple_city: "Veraval" }),
-    pooja(23, "Vivah Sanskar", 1100000, { kind: "home", category: "wedding", astrologer_id: uuid(1), astrologers: raj }),
+    pooja(23, "Vivah Sanskar", 1100000, { kind: "home", category: "wedding", advance_paise: 330000, astrologer_id: uuid(1), astrologers: raj }),
     pooja(24, "Lakshmi Puja", 150000, { kind: "online", category: "festival", astrologer_id: uuid(1), astrologers: raj }),
     pooja(25, "Waiting for review", 100, { kind: "online", category: "other", status: "pending" }),
   ],
@@ -85,6 +85,7 @@ export const seed = (): Record<string, Row[]> => ({
     { key: "home_offer", value: { enabled: true, label: "First chat", title: "Your first {minutes} minutes are free", button: "Chat now" } },
     { key: "free_chat_minutes", value: 5 },
     { key: "store_free_shipping_from_paise", value: 49900 },
+    { key: "store_cod_max_paise", value: 100000 },
     { key: "support", value: { email: "help@example.com", phone: "+91 98765 43210", hours: "10 AM to 7 PM" } },
     { key: "terms_text", value: "Test terms.\n\nSecond paragraph." },
   ],
@@ -109,6 +110,14 @@ export const rpcs: Record<string, Handler> = {
   save_payout_details: (q: Row, { userId, db }) => {
     needUser(userId);
     db.payouts = [...(db.payouts ?? []).filter((r) => r.user_id !== userId), { ...q, user_id: userId }];
+  },
+  place_cod_order: (q: { p_items: { product_id: string; quantity: number }[]; p_address_id: string }, context) => {
+    const row = storeOrder({ items: q.p_items, address_id: q.p_address_id }, context);
+    const mine = (context.db.store_orders ??= []).filter((o) => o.user_id === context.userId && o.payment_gateway === "cod");
+    if (mine.length >= 3) throw { status: 400, code: "23514", hint: "cod_open_orders" };
+    const saved = { ...row, id: randomUUID(), status: "paid", payment_gateway: "cod", created_at: iso() };
+    context.db.store_orders.push(saved);
+    return saved.id;
   },
   my_premium: (_: Row, { userId, db }) => (db.premium ?? []).filter((r) => r.user_id === userId),
   // What Razorpay's webhook does on the real server.
@@ -225,8 +234,8 @@ function order(db: Record<string, Row[]>, table: string, idKey: string, amount: 
   };
 }
 
-export const functions: Record<string, Handler> = {
-  "create-store-order": (q: { items: { product_id: string; quantity: number }[]; address_id: string }, { userId, db }) => {
+type StoreOrderRequest = { items: { product_id: string; quantity: number }[]; address_id: string };
+const storeOrder = (q: StoreOrderRequest, { userId, db }: Context) => {
     needUser(userId);
     if (!db.user_addresses?.some((a) => a.id === q.address_id && a.user_id === userId)) refuse("bad_address");
     const items = q.items.map((i) => {
@@ -237,9 +246,13 @@ export const functions: Record<string, Handler> = {
     }) as { unit_price_paise: number; quantity: number }[];
     const subtotal = items.reduce((sum, i) => sum + i.unit_price_paise * i.quantity, 0);
     const total = subtotal + (subtotal >= 49900 ? 0 : 4900);
-    return order(db, "store_orders", "store_order_id", total, {
-      user_id: userId, total_paise: total, tracking_url: null, store_order_items: items,
-    });
+    return { total_paise: total, store_order_items: items, user_id: userId, tracking_url: null };
+};
+
+export const functions: Record<string, Handler> = {
+  "create-store-order": (q: StoreOrderRequest, context) => {
+    const row = storeOrder(q, context);
+    return order(context.db, "store_orders", "store_order_id", row.total_paise, row);
   },
   "create-pooja-order": (q: Record<string, string>, { userId, db }) => {
     needUser(userId);
@@ -248,9 +261,9 @@ export const functions: Record<string, Handler> = {
     if (!p) return refuse("unknown_package");
     const address = db.user_addresses?.find((a) => a.id === q.address_id && a.user_id === userId);
     if (p.kind === "home" && !address) refuse("bad_address");
-    return order(db, "pooja_bookings", "booking_id", p.price_paise as number, {
+    return order(db, "pooja_bookings", "booking_id", (p.advance_paise ?? p.price_paise) as number, {
       user_id: userId, kind: p.kind, title: p.title, temple_name: p.temple_name, temple_city: p.temple_city,
-      price_paise: p.price_paise, scheduled_at: q.scheduled_at, address: address ?? null, devotee_name: q.devotee_name,
+      price_paise: p.price_paise, advance_paise: p.advance_paise ?? p.price_paise, scheduled_at: q.scheduled_at, address: address ?? null, devotee_name: q.devotee_name,
       phone: q.phone, astrologers: p.astrologers, pandit_note: null, proof_url: null,
     });
   },

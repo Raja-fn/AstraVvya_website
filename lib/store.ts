@@ -146,8 +146,10 @@ export const subtotalOf = (lines: CartLine[]): number =>
 export interface ShippingRule {
   feePaise: number;
   freeFromPaise: number;
+  /** The largest order that can be paid on delivery; 0 when none can. */
+  codMaxPaise: number;
 }
-export const deliveryFee = (rule: ShippingRule, subtotal: number): number =>
+export const deliveryFee = (rule: Omit<ShippingRule, "codMaxPaise">, subtotal: number): number =>
   subtotal >= rule.freeFromPaise ? 0 : rule.feePaise;
 
 /** Delivery charge rules, from app_config (same defaults as the app). */
@@ -157,11 +159,20 @@ export async function fetchShippingRule(
   const c = await fetchAppConfig(client, [
     "store_shipping_paise",
     "store_free_shipping_from_paise",
+    "store_cod_max_paise",
   ]);
   const read = (k: string, fallback: number) =>
     typeof c[k] === "number" ? c[k] : fallback;
   return {
     feePaise: read("store_shipping_paise", 4900),
     freeFromPaise: read("store_free_shipping_from_paise", 49900),
+    codMaxPaise: read("store_cod_max_paise", 0),
   };
 }
+
+/** Places an order to pay in cash on delivery. The server prices it. */
+export const placeCodOrder = (
+  client: SupabaseClient,
+  items: { product_id: string; quantity: number }[],
+  addressId: string,
+) => query(() => client.rpc("place_cod_order", { p_items: items, p_address_id: addressId }));

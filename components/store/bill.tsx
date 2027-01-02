@@ -34,7 +34,7 @@ export function useCartBill() {
     /** Known to be empty, without waiting for the products. */
     empty: ready && (!Object.keys(items).length || (!!query.data && !lines.length)),
     lines,
-    rule: query.data?.rule ?? { feePaise: 0, freeFromPaise: 0 },
+    rule: query.data?.rule ?? { feePaise: 0, freeFromPaise: 0, codMaxPaise: 0 },
     subtotal: subtotalOf(lines),
   };
 }
